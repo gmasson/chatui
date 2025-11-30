@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChatUI - Interface de Chatbot Avançada</title>
+  <meta name="description" content="Interface avançada de chatbot com suporte a múltiplos provedores de IA, formatação Markdown e anexos de arquivos. Converse com modelos como GPT, Claude e Gemini e tenha controle do seu histórico.">
+  <meta name="keywords" content="chatbot, IA, GPT, Claude, Gemini, Markdown, interface de chat, assistente virtual">
+  <meta name="author" content="ChatUI">
+  <meta name="robots" content="index, follow">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  
+  <!-- Marked (Markdown Parser) -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <!-- Purify -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
+
+  <!-- HighlightJS -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <!-- Skip link para acessibilidade -->
+  <a href="#main-content" class="skip-link">Pular para o conteúdo principal</a>
+  
+  <!-- Barra Lateral de Navegação -->
+  <aside class="sidebar" id="sidebar" role="complementary" aria-label="Barra lateral de navegação">
+    <div class="sidebar-header-mobile" id="sidebar-header-mobile">
+      <button class="close-sidebar-mobile" id="close-sidebar-mobile" title="Fechar barra lateral" aria-label="Fechar barra lateral">
+        <svg width="1.5rem" height="1.5rem" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M6 18L18 6M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+    <div class="logo">
+      <h1>ChatUI</h1>
+    </div>
+    <div class="new-chat" id="new-chat-btn">
+      <svg class="new-chat-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+      </svg>
+      <span>Nova conversa</span>
+    </div>
+    <div class="search-container">
+      <input type="search" name="search" class="search-input" id="search-input" placeholder="Pesquisar chats..." autocomplete="off" aria-label="Pesquisar conversas">
+    </div>
+    <nav class="conversation-list" id="conversation-list" aria-label="Lista de conversas"></nav>
+    <div class="bottom-actions">
+      <div class="settings-button" id="settings-button" aria-expanded="false" aria-haspopup="true">
+        <svg width="1.2rem" height="1.2rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 0.5rem;">
+           <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/>
+           <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+        </svg>
+        <span>Opções Gerais</span>
+      </div>
+      <div class="settings-dropdown" id="settings-dropdown">
+        <div class="dropdown-item" id="clear-conversations">
+            <svg width="1rem" height="1rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            Limpar tudo
+        </div>
+        <div class="dropdown-item" id="import-data">
+            <svg width="1rem" height="1rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            Importar backup
+        </div>
+        <div class="dropdown-item" id="export-data">
+            <svg width="1rem" height="1rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+            Exportar backup
+        </div>
+      </div>
+    </div>
+    
+    <footer class="footer">
+      <span>ChatUI v0.5 - Colabore no <a href="https://github.com/gmasson/chatui" target="_blank">GitHub</a></span>
+    </footer>
+  </aside>
+  
+  <!-- Conteúdo Principal -->
+  <main class="main-content" id="main-content" role="main">
+    <header class="header">
+      <button class="toggle-sidebar" id="toggle-sidebar" title="Alternar barra lateral" aria-label="Alternar visibilidade da barra lateral">
+        <svg width="1.5rem" height="1.5rem" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M3 12H21M3 6H21M3 18H21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <div class="header-controls">
+        <button class="theme-toggle" id="theme-toggle" title="Alternar tema" aria-label="Alternar entre tema claro e escuro">
+          <svg id="dark-icon" width="1.5rem" height="1.5rem" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display: none;">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <svg id="light-icon" width="1.5rem" height="1.5rem" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M12 3v1M12 20v1M3 12h1M20 12h1M5.6 5.6l.7.7M18.4 5.6l-.7.7M17.7 17.7l.7.7M5.6 18.4l.7-.7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <button class="toggle-fullscreen" id="toggle-fullscreen" title="Tela cheia" aria-label="Alternar modo tela cheia">
+          <svg width="1.5rem" height="1.5rem" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 14H10V20M20 10H14V4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+    
+    <!-- Boas Vindas -->
+    <section class="chat-container" id="chat-container">
+      <section class="messages-area" id="messages-area" aria-live="polite" aria-label="Área de mensagens">
+        <div class="empty-state">
+          <h2>Bem-vindo!</h2>
+          <p>Selecione ou crie uma nova conversa para começar.</p>
+          <p style="font-size: 0.8rem; margin-top: 1rem; color: var(--texto-secundario);">As respostas suportam formatação Markdown e código.</p>
+        </div>
+      </section>
+    </section>
+    
+    <!-- Input Wrapper -->
+    <footer class="input-wrapper">
+      <div class="input-container">
+        <!-- Input de arquivo invisível -->
+        <input type="file" id="attachment-input" multiple accept=".txt,.md,.html,.css,.js,.json,.py,.java,.c,.cpp,.h,.csv,.xml,.ts,.tsx,.jsx" aria-label="Anexar arquivos de texto ou código">
+        
+        <!-- Botão de Anexo -->
+        <button class="attach-button" id="attach-button" title="Anexar arquivo de texto/código" aria-label="Anexar arquivo">
+          <svg class="attach-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+          </svg>
+        </button>
+
+        <input type="file" id="import-file-input" accept=".json">
+  
+        <textarea name="prompt" class="message-input" id="message-input" placeholder="Digite sua mensagem. Use Ctrl+Enter para enviar." rows="1" aria-label="Digite sua mensagem aqui"></textarea>
+        
+        <button class="send-button" id="send-button" title="Enviar" aria-label="Enviar mensagem">
+          <svg class="send-icon" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 16 16" stroke="currentColor" aria-hidden="true">
+            <path d="M15.854.146a.5.5 0 0 1 .11.54l-5.819 14.547a.75.75 0 0 1-1.329.124l-3.178-4.995L.643 7.184a.75.75 0 0 1 .124-1.33L15.314.037a.5.5 0 0 1 .54.11ZM6.636 10.07l2.761 4.338L14.13 2.576zm6.787-8.201L1.591 6.602l4.339 2.76z"/>
+          </svg>
+        </button>
+      </div>
+    </footer>
+  </main>
+  
+  <!-- Modal: Criação de Chat -->
+  <div class="modal" id="chat-modal" role="dialog" aria-labelledby="chat-modal-title" aria-modal="true">
+    <div class="modal-content">
+      <h2 id="chat-modal-title">Nova Conversa</h2>
+      <div class="form-group">
+        <label for="chat-name-input">Nome da Conversa:</label>
+        <input type="text" id="chat-name-input" placeholder="Digite o nome da conversa" required minlength="1">
+      </div>
+      <div class="form-group">
+        <label for="provider-select">Provedor:</label>
+        <select id="provider-select">
+          <option value="openrouter">OpenRouter</option>
+          <option value="openai">OpenAI</option>
+          <option value="claude">Claude (Anthropic)</option>
+          <option value="google">Google (Gemini)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="model-input">Modelo:</label>
+        <input type="text" id="model-input" list="list-model-input" value="x-ai/grok-4.1-fast:free" placeholder="Ex: gpt-oss-120b" required>
+        <datalist id="list-model-input">
+          <option value="openai/gpt-oss-20b:free">
+          <option value="x-ai/grok-4.1-fast:free">
+          <option value="qwen/qwen3-4b:free">
+          <option value="qwen/qwen3-coder:free">
+
+          <option value="gpt-oss-120b">
+          <option value="gpt-5-mini-2025-08-07">
+          <option value="gpt-5.1-2025-11-13">
+
+          <option value="claude-sonnet-4-5">
+
+          <option value="gemini-2.5-pro">
+          <option value="gemini-2.5-flash">
+          <option value="gemini-2.5-flash-lite">
+        </datalist>
+      </div>
+      <div class="form-group">
+        <label for="api-key-input">Chave de API:</label>
+        <div class="password-wrapper">
+           <input type="password" id="api-key-input" placeholder="Sua chave de API" required minlength="10">
+           <button type="button" class="toggle-password-btn" title="Mostrar/Ocultar" data-target="api-key-input">
+              <svg width="1.2rem" height="1.2rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+           </button>
+        </div>
+      </div>
+      
+      <!-- Opções Avançadas Colapsáveis -->
+      <details>
+        <summary>Opções Avançadas</summary>
+        <div class="form-group" style="margin-top: 1rem;">
+          <label for="new-chat-system-prompt">Prompt do Sistema:</label>
+          <textarea id="new-chat-system-prompt" placeholder="Você é um assistente útil e direto."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="new-chat-temperature">Temperatura: <span id="new-chat-temperature-value" class="temperature-value">0.7</span></label>
+          <div class="slider-container">
+            <input type="range" min="0" max="2" step="0.1" value="0.7" class="slider" id="new-chat-temperature-slider">
+          </div>
+        </div>
+      </details>
+
+      <div class="info-text">
+        <p>Caso não tenha <a href="https://openrouter.ai/models" target="_blank" rel="noopener noreferrer">um modelo</a> e <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">uma chave de API</a>, você pode obter gratuitamente com a <a href="https://openrouter.ai/" target="_blank" rel="noopener noreferrer">OpenRouter</a>.</p>
+      </div>
+      
+      <div class="modal-actions">
+        <button class="btn-cancel" id="cancel-chat-btn">Cancelar</button>
+        <button class="btn-primary" id="create-chat-btn">Criar Conversa</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Modal: Configuração de Chat -->
+  <div class="modal" id="config-modal" role="dialog" aria-labelledby="config-modal-title" aria-modal="true">
+    <div class="modal-content">
+      <h2 id="config-modal-title">Configurações da Conversa</h2>
+      
+      <div class="form-group" style="padding-bottom: 1rem; border-bottom: 0.0625rem dashed var(--cor-borda); margin-bottom: 1rem;">
+        <label for="config-chat-name">Nome da Conversa:</label>
+        <input type="text" id="config-chat-name" placeholder="Nome da conversa" required minlength="1">
+      </div>
+
+      <div class="form-group">
+        <label for="config-provider-select">Provedor:</label>
+        <select id="config-provider-select">
+          <option value="openrouter">OpenRouter</option>
+          <option value="openai">OpenAI</option>
+          <option value="claude">Claude (Anthropic)</option>
+          <option value="google">Google (Gemini)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="config-model-input">Modelo:</label>
+        <input type="text" id="config-model-input" list="list-config-model-input" value="x-ai/grok-4.1-fast:free" placeholder="Ex: gpt-oss-120b" required>
+        <datalist id="list-config-model-input">
+          <option value="openai/gpt-oss-20b:free">
+          <option value="x-ai/grok-4.1-fast:free">
+          <option value="qwen/qwen3-4b:free">
+          <option value="qwen/qwen3-coder:free">
+
+          <option value="gpt-oss-120b">
+          <option value="gpt-5-mini-2025-08-07">
+          <option value="gpt-5.1-2025-11-13">
+
+          <option value="claude-sonnet-4-5">
+
+          <option value="gemini-2.5-pro">
+          <option value="gemini-2.5-flash">
+          <option value="gemini-2.5-flash-lite">
+        </datalist>
+      </div>
+      <div class="form-group">
+        <label for="config-api-key-input">Chave de API:</label>
+        <div class="password-wrapper">
+            <input type="password" id="config-api-key-input" placeholder="Sua chave de API" required minlength="10">
+            <button type="button" class="toggle-password-btn" title="Mostrar/Ocultar" data-target="config-api-key-input">
+              <svg width="1.2rem" height="1.2rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="config-system-prompt">Prompt do Sistema:</label>
+        <textarea id="config-system-prompt" placeholder="Você é um assistente útil..."></textarea>
+      </div>
+      <div class="form-group">
+        <label for="config-temperature">Temperatura: <span id="config-temperature-value" class="temperature-value">1.0</span></label>
+        <div class="slider-container">
+          <input type="range" min="0" max="2" step="0.1" value="1.0" class="slider" id="config-temperature-slider">
+        </div>
+      </div>
+      
+      <div class="modal-actions">
+        <div class="modal-actions-left">
+           <button class="btn-danger" id="delete-chat-btn-modal">Excluir</button>
+           <button class="action-btn" id="duplicate-chat-btn-modal" title="Duplicar configurações">Duplicar</button>
+        </div>
+        
+        <button class="btn-cancel" id="cancel-config-btn">Cancelar</button>
+        <button class="btn-primary" id="save-config-btn">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JS -->
+  <script src="assets/js/scripts.js" defer></script>
+</body>
+</html>
