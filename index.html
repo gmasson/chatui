@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ChatUI - Interface de Chatbot Avançada</title>
-  <meta name="description" content="Interface avançada de chatbot com suporte a múltiplos provedores de IA, formatação Markdown e anexos de arquivos. Converse com modelos como GPT, Claude e Gemini e tenha controle do seu histórico.">
+  <title>ChatUI - Interface de IA</title>
+  <meta name="description" content="Interface de IA com suporte a múltiplos provedores de IA, formatação Markdown e anexos de arquivos. Converse com modelos como GPT, Claude e Gemini e tenha controle do seu histórico.">
   <meta name="keywords" content="chatbot, IA, GPT, Claude, Gemini, Markdown, interface de chat, assistente virtual">
   <meta name="author" content="ChatUI">
   <meta name="robots" content="index, follow">
@@ -46,7 +46,7 @@
       <span>Nova conversa</span>
     </div>
     <div class="search-container">
-      <input type="search" name="search" class="search-input" id="search-input" placeholder="Pesquisar chats..." autocomplete="off" aria-label="Pesquisar conversas">
+      <input type="search" class="search-input" id="search-input" placeholder="Pesquisar chats..." autocomplete="chatui-search" aria-label="Pesquisar conversas">
     </div>
     <nav class="conversation-list" id="conversation-list" aria-label="Lista de conversas"></nav>
     <div class="bottom-actions">
@@ -58,6 +58,20 @@
         <span>Opções Gerais</span>
       </div>
       <div class="settings-dropdown" id="settings-dropdown">
+        <button class="dropdown-item" id="theme-toggle" title="Alternar tema" aria-label="Alternar tema">
+          <svg id="dark-icon" width="1rem" height="1rem" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display: none;"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg id="light-icon" width="1rem" height="1rem" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 3v1M12 20v1M3 12h1M20 12h1M5.6 5.6l.7.7M18.4 5.6l-.7.7M17.7 17.7l.7.7M5.6 18.4l.7-.7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Alternar tema
+        </button>
+        <button class="dropdown-item" id="toggle-fullscreen" title="Tela cheia" aria-label="Alternar modo tela cheia">
+          <svg width="1rem" height="1rem" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 14H10V20M20 10H14V4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Tela cheia
+        </button>
+        <button class="dropdown-item" id="font-size-toggle" title="Ciclar tamanho de fonte">
+          <svg width="1rem" height="1rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+          <span id="font-size-label">Fonte: Normal</span>
+        </button>
+        <div class="dropdown-divider"></div>
         <div class="dropdown-item" id="clear-conversations">
             <svg width="1rem" height="1rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
             Limpar tudo
@@ -74,7 +88,7 @@
     </div>
     
     <footer class="footer">
-      <span>ChatUI v0.5 - Colabore no <a href="https://github.com/gmasson/chatui" target="_blank">GitHub</a></span>
+      <span>ChatUI v0.6 - Colabore no <a href="https://github.com/gmasson/chatui" target="_blank">GitHub</a></span>
     </footer>
   </aside>
   
@@ -86,21 +100,45 @@
           <path d="M3 12H21M3 6H21M3 18H21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </button>
+      <div id="chat-model-badge" class="chat-model-badge" aria-live="polite"></div>
       <div class="header-controls">
-        <button class="theme-toggle" id="theme-toggle" title="Alternar tema" aria-label="Alternar entre tema claro e escuro">
-          <svg id="dark-icon" width="1.5rem" height="1.5rem" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display: none;">
-            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-          <svg id="light-icon" width="1.5rem" height="1.5rem" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M12 3v1M12 20v1M3 12h1M20 12h1M5.6 5.6l.7.7M18.4 5.6l-.7.7M17.7 17.7l.7.7M5.6 18.4l.7-.7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </button>
-        <button class="toggle-fullscreen" id="toggle-fullscreen" title="Tela cheia" aria-label="Alternar modo tela cheia">
-          <svg width="1.5rem" height="1.5rem" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M4 14H10V20M20 10H14V4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </button>
+        <div class="chat-actions-wrapper">
+          <button class="header-btn" id="chat-actions-btn" title="Opções da conversa" aria-label="Opções da conversa" aria-haspopup="true" aria-expanded="false">
+            <svg width="1.5rem" height="1.5rem" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="5" r="1.5"/>
+              <circle cx="12" cy="12" r="1.5"/>
+              <circle cx="12" cy="19" r="1.5"/>
+            </svg>
+          </button>
+          <div class="chat-actions-dropdown" id="chat-actions-dropdown" role="menu">
+            <div class="dropdown-item" id="open-chat-config-header" role="menuitem">
+              <svg width="1rem" height="1rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+              Configurar IA
+            </div>
+            <div class="dropdown-item" id="rename-chat-header" role="menuitem">
+              <svg width="1rem" height="1rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              Renomear
+            </div>
+            <div class="dropdown-divider"></div>
+            <div class="dropdown-item" id="export-chat-md" role="menuitem">
+              <svg width="1rem" height="1rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              Exportar como .md
+            </div>
+            <div class="dropdown-item" id="export-chat-txt" role="menuitem">
+              <svg width="1rem" height="1rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              Exportar como .txt
+            </div>
+            <div class="dropdown-item" id="export-chat-json" role="menuitem">
+              <svg width="1rem" height="1rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/></svg>
+              Exportar como .json
+            </div>
+            <div class="dropdown-divider"></div>
+            <div class="dropdown-item dropdown-item-danger" id="clear-chat-messages-header" role="menuitem">
+              <svg width="1rem" height="1rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              Limpar mensagens
+            </div>
+          </div>
+        </div>
       </div>
     </header>
     
@@ -115,6 +153,11 @@
       </section>
     </section>
     
+    <!-- Scroll to bottom FAB -->
+    <button id="scroll-to-bottom-btn" class="scroll-to-bottom-btn" title="Rolar para o fim" aria-label="Rolar para o fim da conversa" style="display:none;">
+      <svg width="1.2rem" height="1.2rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+    </button>
+
     <!-- Input Wrapper -->
     <footer class="input-wrapper">
       <div class="input-container">
@@ -131,6 +174,7 @@
         <input type="file" id="import-file-input" accept=".json">
   
         <textarea name="prompt" class="message-input" id="message-input" placeholder="Digite sua mensagem. Use Ctrl+Enter para enviar." rows="1" aria-label="Digite sua mensagem aqui"></textarea>
+        <span class="char-counter" aria-live="polite"><span id="char-counter">0</span> caracter(es)</span>
         
         <button class="send-button" id="send-button" title="Enviar" aria-label="Enviar mensagem">
           <svg class="send-icon" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 16 16" stroke="currentColor" aria-hidden="true">
@@ -156,26 +200,42 @@
           <option value="openai">OpenAI</option>
           <option value="claude">Claude (Anthropic)</option>
           <option value="google">Google (Gemini)</option>
+          <option value="custom">Personalizado (OpenAI Compat.)</option>
         </select>
+      </div>
+      <div class="form-group" id="new-chat-custom-url-group" style="display: none;">
+        <label for="new-chat-custom-url-input">URL da API:</label>
+        <input type="text" id="new-chat-custom-url-input" placeholder="https://api.exemplo.com/v1/chat/completions" autocomplete="off">
+        <small class="field-hint">URL completa do endpoint compatível com a API OpenAI.</small>
       </div>
       <div class="form-group">
         <label for="model-input">Modelo:</label>
         <input type="text" id="model-input" list="list-model-input" value="x-ai/grok-4.1-fast:free" placeholder="Ex: gpt-oss-120b" required>
         <datalist id="list-model-input">
-          <option value="openai/gpt-oss-20b:free">
           <option value="x-ai/grok-4.1-fast:free">
-          <option value="qwen/qwen3-4b:free">
+          <option value="x-ai/grok-3-mini:free">
+          <option value="openai/gpt-oss-20b:free">
+          <option value="qwen/qwen3-8b:free">
           <option value="qwen/qwen3-coder:free">
-
-          <option value="gpt-oss-120b">
-          <option value="gpt-5-mini-2025-08-07">
-          <option value="gpt-5.1-2025-11-13">
-
+          <option value="meta-llama/llama-4-maverick:free">
+          <option value="meta-llama/llama-3.3-70b-instruct:free">
+          <option value="deepseek/deepseek-r1:free">
+          <option value="deepseek/deepseek-v3:free">
+          <option value="google/gemini-2.5-flash:free">
+          <option value="minimax/minimax-m2.5:free">
+          <option value="moonshotai/kimi-k2.6">
+          <option value="z-ai/glm-4.7">
+          <option value="qwen/qwen3.6-plus">
+          <option value="gpt-4.1">
+          <option value="gpt-4.1-mini">
+          <option value="o4-mini">
+          <option value="claude-opus-4-5">
+          <option value="claude-opus-4-6">
+          <option value="claude-opus-4-7">
           <option value="claude-sonnet-4-5">
-
-          <option value="gemini-2.5-pro">
-          <option value="gemini-2.5-flash">
-          <option value="gemini-2.5-flash-lite">
+          <option value="claude-sonnet-4-6">
+          <option value="claude-haiku-4-5">
+          <option value="gemini-3.1-pro">
         </datalist>
       </div>
       <div class="form-group">
@@ -203,7 +263,7 @@
         </div>
       </details>
 
-      <div class="info-text">
+      <div class="info-text" id="new-chat-info-text">
         <p>Caso não tenha <a href="https://openrouter.ai/models" target="_blank" rel="noopener noreferrer">um modelo</a> e <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">uma chave de API</a>, você pode obter gratuitamente com a <a href="https://openrouter.ai/" target="_blank" rel="noopener noreferrer">OpenRouter</a>.</p>
       </div>
       
@@ -231,26 +291,42 @@
           <option value="openai">OpenAI</option>
           <option value="claude">Claude (Anthropic)</option>
           <option value="google">Google (Gemini)</option>
+          <option value="custom">Personalizado (OpenAI Compat.)</option>
         </select>
+      </div>
+      <div class="form-group" id="config-custom-url-group" style="display: none;">
+        <label for="config-custom-url-input">URL da API:</label>
+        <input type="text" id="config-custom-url-input" placeholder="https://api.exemplo.com/v1/chat/completions" autocomplete="off">
+        <small class="field-hint">URL completa do endpoint compatível com a API OpenAI.</small>
       </div>
       <div class="form-group">
         <label for="config-model-input">Modelo:</label>
         <input type="text" id="config-model-input" list="list-config-model-input" value="x-ai/grok-4.1-fast:free" placeholder="Ex: gpt-oss-120b" required>
         <datalist id="list-config-model-input">
-          <option value="openai/gpt-oss-20b:free">
           <option value="x-ai/grok-4.1-fast:free">
-          <option value="qwen/qwen3-4b:free">
+          <option value="x-ai/grok-3-mini:free">
+          <option value="openai/gpt-oss-20b:free">
+          <option value="qwen/qwen3-8b:free">
           <option value="qwen/qwen3-coder:free">
-
-          <option value="gpt-oss-120b">
-          <option value="gpt-5-mini-2025-08-07">
-          <option value="gpt-5.1-2025-11-13">
-
+          <option value="meta-llama/llama-4-maverick:free">
+          <option value="meta-llama/llama-3.3-70b-instruct:free">
+          <option value="deepseek/deepseek-r1:free">
+          <option value="deepseek/deepseek-v3:free">
+          <option value="google/gemini-2.5-flash:free">
+          <option value="minimax/minimax-m2.5:free">
+          <option value="moonshotai/kimi-k2.6">
+          <option value="z-ai/glm-4.7">
+          <option value="qwen/qwen3.6-plus">
+          <option value="gpt-4.1">
+          <option value="gpt-4.1-mini">
+          <option value="o4-mini">
+          <option value="claude-opus-4-5">
+          <option value="claude-opus-4-6">
+          <option value="claude-opus-4-7">
           <option value="claude-sonnet-4-5">
-
-          <option value="gemini-2.5-pro">
-          <option value="gemini-2.5-flash">
-          <option value="gemini-2.5-flash-lite">
+          <option value="claude-sonnet-4-6">
+          <option value="claude-haiku-4-5">
+          <option value="gemini-3.1-pro">
         </datalist>
       </div>
       <div class="form-group">
@@ -277,6 +353,7 @@
         <div class="modal-actions-left">
            <button class="btn-danger" id="delete-chat-btn-modal">Excluir</button>
            <button class="action-btn" id="duplicate-chat-btn-modal" title="Duplicar configurações">Duplicar</button>
+           <button class="action-btn" id="clear-messages-btn-modal" title="Apagar todas as mensagens desta conversa">Limpar msgs</button>
         </div>
         
         <button class="btn-cancel" id="cancel-config-btn">Cancelar</button>

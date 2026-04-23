@@ -2,10 +2,7 @@
  * Scripts principais para a interface de chatbot, incluindo gerenciamento de chats, API e UI.
  */
 
-/* * ==========================================
-  * CONFIGURAÇÃO E CONSTANTES DO SISTEMA
-  * ==========================================
-  */
+/* CONFIGURAÇÃO E CONSTANTES DO SISTEMA */
 const CONFIG = {
     DEFAULT_MODEL: 'x-ai/grok-4.1-fast:free',
     DEFAULT_PROVIDER: 'openrouter',
@@ -13,6 +10,56 @@ const CONFIG = {
     DEFAULT_SYSTEM_PROMPT: 'Você é um assistente útil e direto.',
     STORAGE_KEY: 'chatbot-data',
     THEME_KEY: 'theme'
+};
+
+// Sugestões de modelos por provedor
+const PROVIDER_MODELS = {
+  openrouter: [
+    'x-ai/grok-4.1-fast:free',
+    'x-ai/grok-3-mini:free',
+    'openai/gpt-oss-20b:free',
+    'openai/o4-mini:free',
+    'qwen/qwen3-8b:free',
+    'qwen/qwen3-30b-a3b:free',
+    'qwen/qwen3-coder:free',
+    'meta-llama/llama-4-maverick:free',
+    'meta-llama/llama-3.3-70b-instruct:free',
+    'deepseek/deepseek-r1:free',
+    'deepseek/deepseek-v3:free',
+    'google/gemini-2.5-flash:free',
+    'mistralai/mistral-nemo:free',
+  ],
+  openai: [
+    'gpt-4o',
+    'gpt-4o-mini',
+    'gpt-4.1',
+    'gpt-4.1-mini',
+    'o3',
+    'o4-mini',
+  ],
+  claude: [
+    'claude-opus-4-5',
+    'claude-sonnet-4-5',
+    'claude-haiku-3-5',
+    'claude-opus-4',
+  ],
+  google: [
+    'gemini-2.5-pro',
+    'gemini-2.5-flash',
+    'gemini-2.5-flash-lite',
+    'gemini-2.0-flash',
+    'gemini-2.0-flash-lite',
+  ],
+  custom: []
+};
+
+// Mensagem de ajuda por provedor
+const PROVIDER_INFO = {
+  openrouter: 'Caso não tenha <a href="https://openrouter.ai/models" target="_blank" rel="noopener noreferrer">um modelo</a> e <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">uma chave de API</a>, você pode obter gratuitamente com a <a href="https://openrouter.ai/" target="_blank" rel="noopener noreferrer">OpenRouter</a>.',
+  openai: 'Acesse <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">platform.openai.com</a> para obter sua chave de API da OpenAI.',
+  claude: 'Acesse <a href="https://console.anthropic.com/" target="_blank" rel="noopener noreferrer">console.anthropic.com</a> para obter sua chave de API da Anthropic (Claude).',
+  google: 'Acesse <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a> para obter sua chave de API do Gemini.',
+  custom: 'Informe a URL completa do endpoint compatível com a API OpenAI. A chave de API é opcional para provedores locais.'
 };
 
 // Configuração do Marked (Markdown Parser)
@@ -26,19 +73,14 @@ marked.setOptions({
   gfm: true     // GitHub Flavored Markdown
 });
 
-/* * ==========================================
-  * ESTADO GLOBAL
-  * ==========================================
-  */
+/* ESTADO GLOBAL */
 let chats = [];
 let currentChatId = null;
 let currentChatIdForConfig = null;
 let isProcessing = false;
+let autoSaveInterval = null;
 
-/* * ==========================================
-  * GERENCIAMENTO DE DADOS (LOCALSTORAGE)
-  * ==========================================
-  */
+/* GERENCIAMENTO DE DADOS (LOCALSTORAGE) */
 
 /**
  * Salva os dados atuais no LocalStorage com compressão automática
@@ -46,14 +88,18 @@ let isProcessing = false;
 function saveData() {
   try {
     // Sempre comprime: limita mensagens e trunca conteúdo longo
+    const LIMIT = 50000;
     const compressedChats = chats.map(chat => ({
       ...chat,
       messages: chat.messages
-        .slice(-30) // Máx 30 mensagens recentes
-        .map(msg => ({
-          ...msg,
-          content: msg.content.length > 10000 ? msg.content.slice(0, 10000) + '\n\n[Conteúdo truncado...]' : msg.content
-        }))
+        .slice(-40) // Máx 40 mensagens recentes
+        .map(msg => {
+          if (msg.content.length > LIMIT) {
+            return { ...msg, content: msg.content.slice(0, LIMIT), truncated: true };
+          }
+          const { truncated: _, ...clean } = msg; // remove flag obsoleta se existir
+          return clean;
+        })
     }));
     
     const data = { chats: compressedChats, version: '1.2' };
@@ -95,10 +141,7 @@ function loadData() {
   }
 }
 
-/* * ==========================================
-  * INTERFACE DO USUÁRIO - LISTA DE CHATS
-  * ==========================================
-  */
+/* INTERFACE DO USUÁRIO - LISTA DE CHATS */
 
 /**
  * Renderiza a lista de conversas na barra lateral
@@ -131,8 +174,8 @@ function renderChatList(filteredChats = null) {
     const chatInfo = document.createElement('div');
     chatInfo.classList.add('chat-info');
     chatInfo.innerHTML = `
-      <svg class="conversation-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+      <svg class="conversation-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
       </svg>
       <span class="conversation-title">${chat.name}</span>
     `;
@@ -140,11 +183,13 @@ function renderChatList(filteredChats = null) {
     // Cria o botão de opções (três pontinhos)
     const optionsBtn = document.createElement('button');
     optionsBtn.classList.add('chat-options-btn');
+    optionsBtn.title = 'Opções da conversa';
+    optionsBtn.setAttribute('aria-label', 'Opções da conversa');
     optionsBtn.innerHTML = `
-      <svg width="1.2rem" height="1.2rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="1"></circle>
-        <circle cx="12" cy="5" r="1"></circle>
-        <circle cx="12" cy="19" r="1"></circle>
+      <svg width="1.2rem" height="1.2rem" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="12" cy="5" r="1.5"/>
+        <circle cx="12" cy="12" r="1.5"/>
+        <circle cx="12" cy="19" r="1.5"/>
       </svg>
     `;
     
@@ -166,8 +211,12 @@ function renderChatList(filteredChats = null) {
  */
 function selectChat(chatId) {
   currentChatId = chatId;
-  renderChatList(); // Re-renderiza para marcar classe .active
+  // Atualiza apenas a classe .active sem reconstruir toda a lista
+  document.querySelectorAll('.conversation-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.chatId === chatId);
+  });
   renderMessages();
+  updateChatBadge();
   
   // Fecha sidebar em mobile
   if (window.innerWidth < 768) {
@@ -176,10 +225,7 @@ function selectChat(chatId) {
   }
 }
 
-/* * ==========================================
-  * INTERFACE DO USUÁRIO - MENSAGENS
-  * ==========================================
-  */
+/* INTERFACE DO USUÁRIO - MENSAGENS */
 
 /**
  * Função auxiliar para rolar para a última mensagem
@@ -258,10 +304,17 @@ function renderMessages() {
         }
     }
     
+    const truncatedNotice = msg.truncated
+      ? `<div class="truncated-notice">⚠️ Mensagem muito longa — o conteúdo foi parcialmente salvo para não ultrapassar o limite do armazenamento local.</div>`
+      : '';
     messageDiv.innerHTML = `
       <div class="message-role">${roleLabel}</div>
       <div class="message-content markdown-content">${contentHtml}</div>
+      ${truncatedNotice}
     `;
+
+    // Adiciona botões de copiar em blocos de código
+    if (msg.role !== 'system') addCopyButtonsToCodeBlocks(messageDiv);
 
     // Adiciona botões de ação (Copiar, TXT, MD) para mensagens não-sistema
     if (msg.role !== 'system') {
@@ -339,10 +392,7 @@ function addMessage(role, content) {
   renderMessages();
 }
 
-/* * ==========================================
-  * LÓGICA DE API (INTEGRAÇÃO IA)
-  * ==========================================
-  */
+/* LÓGICA DE API (INTEGRAÇÃO IA) */
 
 /**
  * Busca resposta da IA via API
@@ -365,7 +415,7 @@ async function fetchAIResponse(chat, userMessage) {
   const model = chat.model;
   const temperature = chat.temperature;
 
-  if (!apiKey) {
+  if (!apiKey && chat.provider !== 'custom') {
     throw new Error("Chave de API não configurada. Configure-a nas Opções (ícone lápis).");
   }
 
@@ -465,6 +515,36 @@ async function fetchAIResponse(chat, userMessage) {
 
       const data = await res.json();
       responseText = data.content[0].text;
+
+    // Lógica para Provedor Personalizado (compatível com OpenAI)
+    } else if (chat.provider === 'custom') {
+      const customUrl = chat.customUrl;
+      if (!customUrl) {
+        throw new Error("URL do provedor personalizado não configurada. Edite a conversa e informe a URL.");
+      }
+
+      const customHeaders = { 'Content-Type': 'application/json' };
+      if (apiKey) {
+        customHeaders['Authorization'] = `Bearer ${apiKey}`;
+      }
+
+      const res = await fetch(customUrl, {
+        method: 'POST',
+        headers: customHeaders,
+        body: JSON.stringify({
+          model,
+          messages: finalMessages,
+          temperature
+        })
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(`Erro API custom (${res.status}): ${errData.error?.message || res.statusText}`);
+      }
+
+      const data = await res.json();
+      responseText = data.choices[0]?.message?.content || "";
     }
 
     return responseText;
@@ -473,6 +553,51 @@ async function fetchAIResponse(chat, userMessage) {
     console.error(error);
     throw error;
   }
+}
+
+/**
+ * Traduz erros técnicos de API em mensagens legíveis para o usuário
+ */
+function formatApiError(error, chat) {
+  const msg = error.message || '';
+
+  // Erros de rede / conexão recusada
+  if (msg === 'Failed to fetch' || msg.includes('NetworkError') || msg.includes('ERR_NAME_NOT_RESOLVED')) {
+    const providerName = { openrouter: 'OpenRouter', openai: 'OpenAI', claude: 'Anthropic', google: 'Google', custom: 'Provedor personalizado' }[chat?.provider] || 'API';
+    return `Não foi possível conectar ao ${providerName}. Verifique:\n• Sua conexão com a internet\n• Se a URL da API está correta${chat?.provider === 'custom' ? ' (provedor personalizado)' : ''}\n• Se o provedor não está bloqueado por CORS`;
+  }
+
+  // Timeout
+  if (msg.includes('timeout') || msg.includes('AbortError')) {
+    return 'A requisição demorou demais e foi cancelada. Tente novamente ou escolha um modelo mais rápido.';
+  }
+
+  // Erros HTTP já formatados pelos providers (contêm o status code)
+  if (/Erro.+\(\d{3}\)/.test(msg)) {
+    const status = msg.match(/\((\d{3})\)/)?.[1];
+    const detail = msg.replace(/^Erro[^:]+:\s*/, '');
+    const isOpenRouter = chat?.provider === 'openrouter';
+    const hints = {
+      '401': 'Chave de API inválida ou expirada. Verifique a chave nas configurações da conversa.',
+      '403': 'Sem permissão para usar este modelo. A chave pode não ter acesso a ele.',
+      '404': 'Modelo não encontrado. Verifique se o nome do modelo está correto.',
+      '429': isOpenRouter
+        ? 'O modelo gratuito atingiu o limite de uso (cota do provedor upstream). Tente outro modelo gratuito ou aguarde alguns minutos.'
+        : 'Limite de requisições atingido. Aguarde alguns instantes e tente novamente.',
+      '500': 'Erro interno no servidor do provedor. Tente novamente em breve.',
+      '502': 'Provedor indisponível (Bad Gateway). Tente novamente em breve.',
+      '503': 'Serviço temporariamente indisponível. Tente novamente em breve.',
+    };
+    const hint = hints[status] ? `\n💡 ${hints[status]}` : '';
+    return `HTTP ${status}: ${detail}${hint}`;
+  }
+
+  // URL não configurada (provedor custom)
+  if (msg.includes('URL do provedor')) {
+    return msg;
+  }
+
+  return msg || 'Erro desconhecido. Verifique o console do navegador para mais detalhes.';
 }
 
 /**
@@ -489,9 +614,11 @@ async function sendMessage() {
   const chat = chats.find(c => c.id === currentChatId);
   if (!chat) return;
   
-  // Limpa input e reseta altura
+  // Limpa input, reseta altura e contador de caracteres
   input.value = '';
   input.style.height = 'auto';
+  const counter = document.getElementById('char-counter');
+  if (counter) counter.textContent = '';
   
   // Adiciona mensagem do usuário
   addMessage('user', messageContent);
@@ -523,17 +650,14 @@ async function sendMessage() {
     addMessage('assistant', response);
   } catch (error) {
     loadingWrapper.remove();
-    addMessage('system', `Erro: ${error.message}`);
+    addMessage('system', `⚠️ ${formatApiError(error, chat)}`);
   } finally {
     isProcessing = false;
     scrollToBottom(); // Scroll final após resposta
   }
 }
 
-/* * ==========================================
-  * MANIPULAÇÃO DE ARQUIVOS E ANEXOS
-  * ==========================================
-  */
+/* MANIPULAÇÃO DE ARQUIVOS E ANEXOS */
 const attachBtn = document.getElementById('attach-button');
 const attachInput = document.getElementById('attachment-input');
 
@@ -586,10 +710,127 @@ function readFileAsText(file) {
   });
 }
 
-/* * ==========================================
-  * UI HELPER FUNCTIONS
-  * ==========================================
-  */
+/* UI HELPER FUNCTIONS */
+
+// Atualiza o badge de modelo/provedor no cabeçalho
+function updateChatBadge() {
+  const badge = document.getElementById('chat-model-badge');
+  if (!badge) return;
+  if (!currentChatId) { badge.innerHTML = ''; return; }
+  const chat = chats.find(c => String(c.id) === String(currentChatId));
+  if (!chat) { badge.innerHTML = ''; return; }
+  const providerLabels = { openrouter: 'OpenRouter', openai: 'OpenAI', claude: 'Claude', google: 'Gemini', custom: 'Custom' };
+  const providerLabel = providerLabels[chat.provider] || chat.provider;
+  badge.innerHTML = `<span class="badge-provider">${providerLabel}</span><span class="badge-sep">·</span><span class="badge-model" title="${chat.model}">${chat.model}</span>`;
+}
+
+// Adiciona botões de copiar em blocos de código dentro de um container
+function addCopyButtonsToCodeBlocks(container) {
+  container.querySelectorAll('pre').forEach(pre => {
+    if (pre.querySelector('.copy-code-btn')) return;
+    const btn = document.createElement('button');
+    btn.className = 'copy-code-btn';
+    btn.title = 'Copiar código';
+    btn.setAttribute('aria-label', 'Copiar código');
+    btn.textContent = 'Copiar';
+    btn.addEventListener('click', () => {
+      const code = pre.querySelector('code');
+      const text = code ? code.innerText : pre.innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        btn.textContent = 'Copiado!';
+        setTimeout(() => btn.textContent = 'Copiar', 1500);
+      });
+    });
+    pre.appendChild(btn);
+  });
+}
+
+// Exporta a conversa atual em um formato específico
+function exportCurrentChat(format) {
+  if (!currentChatId) { alert('Nenhuma conversa ativa.'); return; }
+  const chat = chats.find(c => String(c.id) === String(currentChatId));
+  if (!chat || chat.messages.length === 0) { alert('Conversa vazia.'); return; }
+
+  const filename = chat.name.replace(/[^a-z0-9]/gi, '_').toLowerCase() || 'conversa';
+
+  if (format === 'json') {
+    downloadFile(JSON.stringify(chat, null, 2), `${filename}.json`, 'application/json');
+    return;
+  }
+
+  let content = `# ${chat.name}\n\n`;
+  chat.messages.forEach(msg => {
+    const role = msg.role === 'user' ? 'Você' : msg.role === 'assistant' ? 'Assistente' : 'Sistema';
+    if (format === 'md') {
+      content += `## ${role}\n\n${msg.content}\n\n---\n\n`;
+    } else {
+      content += `[${role}]\n${msg.content}\n\n---\n\n`;
+    }
+  });
+
+  downloadFile(content, `${filename}.${format}`, format === 'md' ? 'text/markdown' : 'text/plain');
+}
+
+// Cicla entre tamanhos de fonte: normal → grande → pequeno → normal
+function cycleFontSize() {
+  const html = document.documentElement;
+  if (html.classList.contains('font-lg')) {
+    html.classList.replace('font-lg', 'font-sm');
+    localStorage.setItem('font-size', 'font-sm');
+  } else if (html.classList.contains('font-sm')) {
+    html.classList.remove('font-sm');
+    localStorage.removeItem('font-size');
+  } else {
+    html.classList.add('font-lg');
+    localStorage.setItem('font-size', 'font-lg');
+  }
+  updateFontSizeLabel();
+}
+
+function updateFontSizeLabel() {
+  const label = document.getElementById('font-size-label');
+  if (!label) return;
+  const html = document.documentElement;
+  if (html.classList.contains('font-lg')) label.textContent = 'Fonte: Grande';
+  else if (html.classList.contains('font-sm')) label.textContent = 'Fonte: Pequena';
+  else label.textContent = 'Fonte: Normal';
+}
+
+// Atualiza datalist de modelos e visibilidade do campo URL ao trocar provedor
+function setupProviderToggle(selectId, urlGroupId, urlInputId, datalistId, modelInputId, infoTextId) {
+  const select = document.getElementById(selectId);
+  const urlGroup = document.getElementById(urlGroupId);
+  const datalist = document.getElementById(datalistId);
+  const modelInput = document.getElementById(modelInputId);
+  const infoText = infoTextId ? document.getElementById(infoTextId) : null;
+
+  function applyProvider() {
+    const provider = select.value;
+    const isCustom = provider === 'custom';
+
+    // Mostra/oculta campo URL
+    urlGroup.style.display = isCustom ? '' : 'none';
+
+    // Atualiza datalist
+    const models = PROVIDER_MODELS[provider] || [];
+    datalist.innerHTML = models.map(m => `<option value="${m}">`).join('');
+
+    // Preenche modelo padrão se campo estiver vazio
+    if (models.length > 0 && !modelInput.value.trim()) {
+      modelInput.value = models[0];
+    }
+
+    // Atualiza texto de info
+    if (infoText) {
+      const info = PROVIDER_INFO[provider] || '';
+      infoText.innerHTML = info ? `<p>${info}</p>` : '';
+    }
+  }
+
+  select.addEventListener('change', applyProvider);
+  // Aplica estado inicial
+  applyProvider();
+}
 
 // Alternar visibilidade de senha
 document.querySelectorAll('.toggle-password-btn').forEach(btn => {
@@ -620,12 +861,16 @@ document.getElementById('new-chat-btn').addEventListener('click', () => {
   document.getElementById('provider-select').value = CONFIG.DEFAULT_PROVIDER;
   document.getElementById('model-input').value = CONFIG.DEFAULT_MODEL;
   document.getElementById('api-key-input').value = '';
+  document.getElementById('new-chat-custom-url-input').value = '';
   document.getElementById('new-chat-system-prompt').value = CONFIG.DEFAULT_SYSTEM_PROMPT;
   document.getElementById('new-chat-temperature-slider').value = CONFIG.DEFAULT_TEMP;
   document.getElementById('new-chat-temperature-value').textContent = CONFIG.DEFAULT_TEMP;
   
   const details = document.querySelector('#chat-modal details');
   if (details) details.removeAttribute('open');
+
+  // Dispara change para atualizar datalist/info e ocultar campo URL
+  document.getElementById('provider-select').dispatchEvent(new Event('change'));
 
   document.getElementById('chat-modal').style.display = 'flex';
   document.getElementById('chat-name-input').focus();
@@ -640,10 +885,12 @@ document.getElementById('create-chat-btn').addEventListener('click', () => {
   const provider = document.getElementById('provider-select').value;
   const model = document.getElementById('model-input').value.trim();
   const apiKey = document.getElementById('api-key-input').value.trim();
+  const customUrl = document.getElementById('new-chat-custom-url-input').value.trim();
   const systemPrompt = document.getElementById('new-chat-system-prompt').value;
   const temperature = parseFloat(document.getElementById('new-chat-temperature-slider').value);
   
   if (!model) { alert('Informe o modelo.'); return; }
+  if (provider === 'custom' && !customUrl) { alert('Informe a URL da API para o provedor personalizado.'); return; }
   
   const newChat = {
     id: Date.now().toString(),
@@ -651,6 +898,7 @@ document.getElementById('create-chat-btn').addEventListener('click', () => {
     provider,
     model,
     apiKey,
+    customUrl,
     systemPrompt: systemPrompt,
     temperature: temperature,
     messages: []
@@ -677,9 +925,13 @@ function openConfigModal(chatId) {
 
   document.getElementById('config-model-input').value = chat.model;
   document.getElementById('config-api-key-input').value = chat.apiKey || '';
+  document.getElementById('config-custom-url-input').value = chat.customUrl || '';
   document.getElementById('config-system-prompt').value = chat.systemPrompt || '';
   document.getElementById('config-temperature-slider').value = chat.temperature;
   document.getElementById('config-temperature-value').textContent = chat.temperature;
+
+  // Atualiza visibilidade do campo URL e datalist
+  providerSelect.dispatchEvent(new Event('change'));
   
   document.getElementById('config-modal').style.display = 'flex';
 }
@@ -702,8 +954,14 @@ document.getElementById('save-config-btn').addEventListener('click', () => {
   chat.provider = document.getElementById('config-provider-select').value;
   chat.model = document.getElementById('config-model-input').value.trim();
   chat.apiKey = document.getElementById('config-api-key-input').value.trim();
+  chat.customUrl = document.getElementById('config-custom-url-input').value.trim();
   chat.systemPrompt = document.getElementById('config-system-prompt').value;
   chat.temperature = parseFloat(document.getElementById('config-temperature-slider').value);
+  
+  if (chat.provider === 'custom' && !chat.customUrl) {
+    alert('Informe a URL da API para o provedor personalizado.');
+    return;
+  }
   
   const newName = document.getElementById('config-chat-name').value.trim();
   if (newName) {
@@ -712,6 +970,7 @@ document.getElementById('save-config-btn').addEventListener('click', () => {
   
   saveData();
   renderChatList();
+  updateChatBadge();
   
   if (currentChatId === chat.id) {
     renderMessages();
@@ -843,6 +1102,8 @@ document.getElementById('message-input').addEventListener('keydown', (e) => {
 document.getElementById('message-input').addEventListener('input', function() {
   this.style.height = 'auto';
   this.style.height = (this.scrollHeight < 200 ? this.scrollHeight : 200) + 'px';
+  const counter = document.getElementById('char-counter');
+  if (counter) counter.textContent = this.value.length > 0 ? this.value.length : '';
 });
 
 document.getElementById('toggle-sidebar').addEventListener('click', (e) => {
@@ -906,9 +1167,130 @@ window.addEventListener('click', (e) => {
   if (!e.target.closest('#settings-button') && !e.target.closest('#settings-dropdown')) {
       document.getElementById('settings-dropdown').classList.remove('active');
   }
+  if (!e.target.closest('#chat-actions-btn') && !e.target.closest('#chat-actions-dropdown')) {
+    const dropdown = document.getElementById('chat-actions-dropdown');
+    const btn = document.getElementById('chat-actions-btn');
+    if (dropdown) dropdown.classList.remove('active');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
 });
 
-/* * ==========================================
+// --- Scroll-to-bottom FAB ---
+(function() {
+  const chatContainer = document.getElementById('chat-container');
+  const fab = document.getElementById('scroll-to-bottom-btn');
+  if (!chatContainer || !fab) return;
+  chatContainer.addEventListener('scroll', () => {
+    const dist = chatContainer.scrollHeight - chatContainer.scrollTop - chatContainer.clientHeight;
+    fab.style.display = dist > 150 ? 'flex' : 'none';
+  });
+  fab.addEventListener('click', () => {
+    chatContainer.scrollTo({ top: chatContainer.scrollHeight, behavior: 'smooth' });
+  });
+})();
+
+// --- Atalhos de Teclado ---
+document.addEventListener('keydown', (e) => {
+  const tag = document.activeElement.tagName;
+  const inInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag);
+
+  // Escape: fecha modal ou dropdown aberto
+  if (e.key === 'Escape') {
+    ['chat-modal', 'config-modal'].forEach(id => {
+      const m = document.getElementById(id);
+      if (m && m.style.display === 'flex') m.style.display = 'none';
+    });
+    document.getElementById('settings-dropdown').classList.remove('active');
+    const cad = document.getElementById('chat-actions-dropdown');
+    if (cad) cad.classList.remove('active');
+  }
+
+  // Ctrl+N / Cmd+N: nova conversa
+  if ((e.ctrlKey || e.metaKey) && e.key === 'n') {
+    e.preventDefault();
+    document.getElementById('new-chat-btn').click();
+  }
+
+  // /: foca no campo de mensagem (quando fora de inputs)
+  if (e.key === '/' && !inInput) {
+    e.preventDefault();
+    document.getElementById('message-input').focus();
+  }
+});
+
+// --- Limpar mensagens da conversa (modal de config) ---
+document.getElementById('clear-messages-btn-modal').addEventListener('click', () => {
+  if (!currentChatIdForConfig) return;
+  const chat = chats.find(c => c.id === currentChatIdForConfig);
+  if (!chat) return;
+  if (confirm(`Apagar todas as mensagens de "${chat.name}"?\nAs configurações serão mantidas.`)) {
+    chat.messages = [];
+    saveData();
+    if (currentChatId === currentChatIdForConfig) renderMessages();
+    document.getElementById('config-modal').style.display = 'none';
+    currentChatIdForConfig = null;
+  }
+});
+
+// --- Chat actions dropdown (cabeçalho) ---
+document.getElementById('chat-actions-btn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const dropdown = document.getElementById('chat-actions-dropdown');
+  const btn = e.currentTarget;
+  const isActive = dropdown.classList.toggle('active');
+  btn.setAttribute('aria-expanded', isActive);
+});
+
+document.getElementById('open-chat-config-header').addEventListener('click', () => {
+  document.getElementById('chat-actions-dropdown').classList.remove('active');
+  if (!currentChatId) { alert('Selecione uma conversa primeiro.'); return; }
+  openConfigModal(currentChatId);
+});
+
+document.getElementById('rename-chat-header').addEventListener('click', () => {
+  document.getElementById('chat-actions-dropdown').classList.remove('active');
+  if (!currentChatId) { alert('Selecione uma conversa primeiro.'); return; }
+  const chat = chats.find(c => String(c.id) === String(currentChatId));
+  if (!chat) return;
+  const newName = prompt('Novo nome da conversa:', chat.name);
+  if (newName && newName.trim()) {
+    chat.name = newName.trim();
+    saveData();
+    renderChatList();
+    updateChatBadge();
+  }
+});
+
+document.getElementById('export-chat-md').addEventListener('click', () => {
+  document.getElementById('chat-actions-dropdown').classList.remove('active');
+  exportCurrentChat('md');
+});
+
+document.getElementById('export-chat-txt').addEventListener('click', () => {
+  document.getElementById('chat-actions-dropdown').classList.remove('active');
+  exportCurrentChat('txt');
+});
+
+document.getElementById('export-chat-json').addEventListener('click', () => {
+  document.getElementById('chat-actions-dropdown').classList.remove('active');
+  exportCurrentChat('json');
+});
+
+document.getElementById('clear-chat-messages-header').addEventListener('click', () => {
+  document.getElementById('chat-actions-dropdown').classList.remove('active');
+  if (!currentChatId) { alert('Selecione uma conversa primeiro.'); return; }
+  const chat = chats.find(c => String(c.id) === String(currentChatId));
+  if (!chat) return;
+  if (confirm(`Apagar todas as mensagens de "${chat.name}"?\nAs configurações serão mantidas.`)) {
+    chat.messages = [];
+    saveData();
+    renderMessages();
+  }
+});
+
+document.getElementById('font-size-toggle').addEventListener('click', cycleFontSize);
+
+/* ==========================================
  * INICIALIZAÇÃO E AUTO-SAVE
  * ==========================================
  */
@@ -918,6 +1300,16 @@ document.addEventListener('DOMContentLoaded', () => {
   loadData();
   renderChatList();
   renderMessages();
+
+  // Inicializa toggles de provedor para os dois modais
+  setupProviderToggle(
+    'provider-select', 'new-chat-custom-url-group', 'new-chat-custom-url-input',
+    'list-model-input', 'model-input', 'new-chat-info-text'
+  );
+  setupProviderToggle(
+    'config-provider-select', 'config-custom-url-group', 'config-custom-url-input',
+    'list-config-model-input', 'config-model-input', null
+  );
   
   const savedTheme = localStorage.getItem(CONFIG.THEME_KEY);
   if (savedTheme === 'light') {
@@ -926,6 +1318,11 @@ document.addEventListener('DOMContentLoaded', () => {
   } else {
     updateThemeIcons(false);
   }
+
+  // Restaura tamanho de fonte salvo
+  const savedFontSize = localStorage.getItem('font-size');
+  if (savedFontSize) document.documentElement.classList.add(savedFontSize);
+  updateFontSizeLabel();
   
   if (window.innerWidth < 768) {
     document.getElementById('sidebar').classList.add('collapsed');
