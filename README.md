@@ -1,4 +1,4 @@
-# ChatUI v0.6
+# ChatUI v0.7
 
 Interface avançada de chatbot com suporte a múltiplos provedores de IA, formatação Markdown e anexos de arquivos. Converse com modelos como GPT, Claude e Gemini e tenha controle do seu histórico.
 
@@ -28,17 +28,17 @@ Interface avançada de chatbot com suporte a múltiplos provedores de IA, format
 ### Passos de Instalação
 
 1. **Clone o repositório**:
-   ```bash
-   git clone https://github.com/gmasson/chatui.git
-   cd chatui
-   ```
+	```bash
+	git clone https://github.com/gmasson/chatui.git
+	cd chatui
+	```
 
 2. **Configure um servidor web**:
-   - Se usar XAMPP: Coloque a pasta `chatui` em `htdocs` e inicie o Apache.
-   - Ou use qualquer servidor web apontando para a pasta raiz do projeto.
+	- Se usar XAMPP: Coloque a pasta `chatui` em `htdocs` e inicie o Apache.
+	- Ou use qualquer servidor web apontando para a pasta raiz do projeto.
 
 3. **Abra no navegador**:
-   - Acesse `http://localhost/chatui` ou a sua URL (ajuste conforme sua configuração).
+	- Acesse `http://localhost/chatui` ou a sua URL (ajuste conforme sua configuração).
 
 ### Configuração de API
 
@@ -53,29 +53,29 @@ Para usar o ChatUI, você precisa de uma chave de API de um provedor suportado:
 ## Como Usar
 
 1. **Criar uma nova conversa**:
-   - Clique em "Nova conversa" na barra lateral.
-   - Escolha o provedor, modelo e insira sua chave de API.
-   - Para provedores personalizados, informe também a URL completa do endpoint.
-   - Configure opções avançadas se necessário (prompt do sistema, temperatura).
+	- Clique em "Nova conversa" na barra lateral.
+	- Escolha o provedor, modelo e insira sua chave de API.
+	- Para provedores personalizados, informe também a URL completa do endpoint.
+	- Configure opções avançadas se necessário (prompt do sistema, temperatura).
 
 2. **Enviar mensagens**:
-   - Digite sua mensagem no campo de entrada.
-   - Pressione `Ctrl+Enter` para enviar ou `Enter` para quebrar linha.
+	- Digite sua mensagem no campo de entrada.
+	- Pressione `Ctrl+Enter` para enviar ou `Enter` para quebrar linha.
 
 3. **Opções da conversa ativa**:
-   - Use o menu (⋮) no cabeçalho para: configurar IA, renomear, exportar (.md/.txt/.json) e limpar mensagens.
+	- Use o menu (⋮) no cabeçalho para: configurar IA, renomear, exportar (.md/.txt/.json) e limpar mensagens.
 
 4. **Anexar arquivos**:
-   - Clique no ícone de clipe para anexar arquivos de texto/código.
-   - Os arquivos serão incluídos no contexto da conversa.
+	- Clique no ícone de clipe para anexar arquivos de texto/código.
+	- Os arquivos serão incluídos no contexto da conversa.
 
 5. **Gerenciar conversas**:
-   - Use a barra lateral para navegar entre conversas.
-   - Clique nas opções (⋮) ao lado de uma conversa para editar ou excluir.
-   - Use o campo de busca ou o atalho `/` para filtrar rapidamente.
+	- Use a barra lateral para navegar entre conversas.
+	- Clique nas opções (⋮) ao lado de uma conversa para editar ou excluir.
+	- Use o campo de busca ou o atalho `/` para filtrar rapidamente.
 
 6. **Opções gerais**:
-   - Acesse "Opções Gerais" na barra lateral para alternar tema, tela cheia, tamanho de fonte, importar/exportar backup e limpar tudo.
+	- Acesse "Opções Gerais" na barra lateral para alternar tema, tela cheia, tamanho de fonte, importar/exportar backup e limpar tudo.
 
 ## Atalhos de Teclado
 
@@ -90,9 +90,9 @@ Para usar o ChatUI, você precisa de uma chave de API de um provedor suportado:
 
 - **Frontend**: HTML5, CSS3, JavaScript (ES6+)
 - **Bibliotecas**:
-  - [Marked](https://github.com/markedjs/marked) - Parser Markdown
-  - [DOMPurify](https://github.com/cure53/DOMPurify) - Sanitização HTML
-  - [Highlight.js](https://highlightjs.org/) - Syntax highlighting
+	- [Marked](https://github.com/markedjs/marked) - Parser Markdown
+	- [DOMPurify](https://github.com/cure53/DOMPurify) - Sanitização HTML
+	- [Highlight.js](https://highlightjs.org/) - Syntax highlighting
 - **Armazenamento**: LocalStorage do navegador
 - **APIs**: Integração com APIs de IA (OpenRouter, OpenAI, Anthropic, Google, compatíveis com OpenAI)
 
