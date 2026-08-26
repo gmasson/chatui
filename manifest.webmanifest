@@ -1,0 +1,28 @@
+{
+  "id": "./",
+  "name": "ChatUI — Modelos, agentes e projetos",
+  "short_name": "ChatUI",
+  "description": "Chat privado com múltiplas APIs, agentes, skills, arquivos e exportação ZIP no navegador.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#111318",
+  "theme_color": "#111318",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    {
+      "src": "assets/img/icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/img/favicon.png",
+      "sizes": "96x96",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

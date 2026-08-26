@@ -1,376 +1,262 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="dark">
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>ChatUI - Interface de IA</title>
-	<meta name="description" content="Interface de IA com suporte a múltiplos provedores de IA, formatação Markdown e anexos de arquivos. Converse com modelos como GPT, Claude e Gemini e tenha controle do seu histórico.">
-	<meta name="keywords" content="chatbot, IA, GPT, Claude, Gemini, Markdown, interface de chat, assistente virtual">
-	<meta name="author" content="ChatUI">
-	<meta name="robots" content="index, follow">
-	<link rel="icon" type="image/png" href="assets/img/favicon.png">
-	
-	<!-- Marked (Markdown Parser) -->
-	<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-
-	<!-- Purify -->
-	<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
-
-	<!-- HighlightJS -->
-	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
-	<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-
-	<!-- CSS -->
-	<link rel="stylesheet" href="assets/css/styles.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="description" content="Seu chat privado de inteligência artificial com múltiplos provedores, agentes, skills, arquivos e projetos ZIP, diretamente no navegador.">
+    <meta name="theme-color" content="#111318">
+    <meta name="color-scheme" content="dark light">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src https: http:; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <title>ChatUI 0.9 — Seus modelos, agentes e projetos</title>
+    <link rel="icon" href="assets/img/favicon.png" type="image/png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body>
-	<!-- Skip link para acessibilidade -->
-	<a href="#main-content" class="skip-link">Pular para o conteúdo principal</a>
-	
-	<!-- Barra Lateral de Navegação -->
-	<aside class="sidebar" id="sidebar" role="complementary" aria-label="Barra lateral de navegação">
-		<div class="sidebar-header-mobile" id="sidebar-header-mobile">
-			<button class="close-sidebar-mobile" id="close-sidebar-mobile" title="Fechar barra lateral" aria-label="Fechar barra lateral">
-				<svg width="1.5rem" height="1.5rem" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-					<path d="M6 18L18 6M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-				</svg>
-			</button>
-		</div>
-		<div class="logo">
-			<h1>ChatUI</h1>
-		</div>
-		<div class="new-chat" id="new-chat-btn">
-			<svg class="new-chat-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-			</svg>
-			<span>Nova conversa</span>
-		</div>
-		<div class="search-container">
-			<input type="search" class="search-input" id="search-input" placeholder="Pesquisar chats..." autocomplete="chatui-search" aria-label="Pesquisar conversas">
-		</div>
-		<nav class="conversation-list" id="conversation-list" aria-label="Lista de conversas"></nav>
-		<div class="bottom-actions">
-			<div class="settings-button" id="settings-button" aria-expanded="false" aria-haspopup="true">
-				<svg width="1.2rem" height="1.2rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 0.5rem;">
-					 <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/>
-					 <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
-				</svg>
-				<span>Opções Gerais</span>
-			</div>
-			<div class="settings-dropdown" id="settings-dropdown">
-				<button class="dropdown-item" id="theme-toggle" title="Alternar tema" aria-label="Alternar tema">
-					<svg id="dark-icon" width="1rem" height="1rem" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display: none;"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-					<svg id="light-icon" width="1rem" height="1rem" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 3v1M12 20v1M3 12h1M20 12h1M5.6 5.6l.7.7M18.4 5.6l-.7.7M17.7 17.7l.7.7M5.6 18.4l.7-.7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-					Alternar tema
-				</button>
-				<button class="dropdown-item" id="toggle-fullscreen" title="Tela cheia" aria-label="Alternar modo tela cheia">
-					<svg width="1rem" height="1rem" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 14H10V20M20 10H14V4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-					Tela cheia
-				</button>
-				<button class="dropdown-item" id="font-size-toggle" title="Ciclar tamanho de fonte">
-					<svg width="1rem" height="1rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
-					<span id="font-size-label">Fonte: Normal</span>
-				</button>
-				<div class="dropdown-divider"></div>
-				<div class="dropdown-item" id="clear-conversations">
-						<svg width="1rem" height="1rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-						Limpar tudo
-				</div>
-				<div class="dropdown-item" id="import-data">
-						<svg width="1rem" height="1rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-						Importar backup
-				</div>
-				<div class="dropdown-item" id="export-data">
-						<svg width="1rem" height="1rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
-						Exportar backup
-				</div>
-			</div>
-		</div>
-		
-		<footer class="footer">
-			<span>ChatUI v0.7 - Colabore no <a href="https://github.com/gmasson/chatui" target="_blank">GitHub</a></span>
-		</footer>
-	</aside>
-	
-	<!-- Conteúdo Principal -->
-	<main class="main-content" id="main-content" role="main">
-		<header class="header">
-			<button class="toggle-sidebar" id="toggle-sidebar" title="Alternar barra lateral" aria-label="Alternar visibilidade da barra lateral">
-				<svg width="1.5rem" height="1.5rem" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-					<path d="M3 12H21M3 6H21M3 18H21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-				</svg>
-			</button>
-			<div id="chat-model-badge" class="chat-model-badge" aria-live="polite"></div>
-			<div class="header-controls">
-				<div class="chat-actions-wrapper">
-					<button class="header-btn" id="chat-actions-btn" title="Opções da conversa" aria-label="Opções da conversa" aria-haspopup="true" aria-expanded="false">
-						<svg width="1.5rem" height="1.5rem" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-							<circle cx="12" cy="5" r="1.5"/>
-							<circle cx="12" cy="12" r="1.5"/>
-							<circle cx="12" cy="19" r="1.5"/>
-						</svg>
-					</button>
-					<div class="chat-actions-dropdown" id="chat-actions-dropdown" role="menu">
-						<div class="dropdown-item" id="open-chat-config-header" role="menuitem">
-							<svg width="1rem" height="1rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
-							Configurar IA
-						</div>
-						<div class="dropdown-item" id="rename-chat-header" role="menuitem">
-							<svg width="1rem" height="1rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-							Renomear
-						</div>
-						<div class="dropdown-divider"></div>
-						<div class="dropdown-item" id="export-chat-md" role="menuitem">
-							<svg width="1rem" height="1rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-							Exportar como .md
-						</div>
-						<div class="dropdown-item" id="export-chat-txt" role="menuitem">
-							<svg width="1rem" height="1rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-							Exportar como .txt
-						</div>
-						<div class="dropdown-item" id="export-chat-json" role="menuitem">
-							<svg width="1rem" height="1rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/></svg>
-							Exportar como .json
-						</div>
-						<div class="dropdown-divider"></div>
-						<div class="dropdown-item dropdown-item-danger" id="clear-chat-messages-header" role="menuitem">
-							<svg width="1rem" height="1rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-							Limpar mensagens
-						</div>
-					</div>
-				</div>
-			</div>
-		</header>
-		
-		<!-- Boas Vindas -->
-		<section class="chat-container" id="chat-container">
-			<section class="messages-area" id="messages-area" aria-live="polite" aria-label="Área de mensagens">
-				<div class="empty-state">
-					<h2>Bem-vindo!</h2>
-					<p>Selecione ou crie uma nova conversa para começar.</p>
-					<p style="font-size: 0.8rem; margin-top: 1rem; color: var(--texto-secundario);">As respostas suportam formatação Markdown e código.</p>
-				</div>
-			</section>
-		</section>
-		
-		<!-- Scroll to bottom FAB -->
-		<button id="scroll-to-bottom-btn" class="scroll-to-bottom-btn" title="Rolar para o fim" aria-label="Rolar para o fim da conversa" style="display:none;">
-			<svg width="1.2rem" height="1.2rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
-		</button>
+    <a class="skip-link" href="#message-input">Ir para a conversa</a>
 
-		<!-- Input Wrapper -->
-		<footer class="input-wrapper">
-			<div class="input-container">
-				<!-- Input de arquivo invisível -->
-				<input type="file" id="attachment-input" multiple accept=".txt,.md,.html,.css,.js,.json,.py,.java,.c,.cpp,.h,.csv,.xml,.ts,.tsx,.jsx" aria-label="Anexar arquivos de texto ou código">
-				
-				<!-- Botão de Anexo -->
-				<button class="attach-button" id="attach-button" title="Anexar arquivo de texto/código" aria-label="Anexar arquivo">
-					<svg class="attach-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
-					</svg>
-				</button>
+    <div class="app-shell" id="app-shell">
+        <aside class="sidebar" id="sidebar" aria-label="Conversas e navegação">
+            <div class="sidebar-top">
+                <a class="brand" href="./" aria-label="ChatUI, início">
+                    <span class="brand-mark" aria-hidden="true">C</span>
+                    <span class="brand-copy"><strong>ChatUI</strong><small>versão 0.9</small></span>
+                </a>
+                <button class="icon-button mobile-only" id="close-sidebar" type="button" aria-label="Fechar menu">✕</button>
+            </div>
 
-				<input type="file" id="import-file-input" accept=".json">
-	
-				<textarea name="prompt" class="message-input" id="message-input" placeholder="Digite sua mensagem. Use Ctrl+Enter para enviar." rows="1" aria-label="Digite sua mensagem aqui"></textarea>
-				
-				<button class="send-button" id="send-button" title="Enviar" aria-label="Enviar mensagem">
-					<svg class="send-icon" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 16 16" stroke="currentColor" aria-hidden="true">
-						<path d="M15.854.146a.5.5 0 0 1 .11.54l-5.819 14.547a.75.75 0 0 1-1.329.124l-3.178-4.995L.643 7.184a.75.75 0 0 1 .124-1.33L15.314.037a.5.5 0 0 1 .54.11ZM6.636 10.07l2.761 4.338L14.13 2.576zm6.787-8.201L1.591 6.602l4.339 2.76z"/>
-					</svg>
-				</button>
-			</div>
-		</footer>
-	</main>
-	
-	<!-- Modal: Criação de Chat -->
-	<div class="modal" id="chat-modal" role="dialog" aria-labelledby="chat-modal-title" aria-modal="true">
-		<div class="modal-content">
-			<h2 id="chat-modal-title">Nova Conversa</h2>
-			<div class="form-group">
-				<label for="chat-name-input">Nome da Conversa:</label>
-				<input type="text" id="chat-name-input" placeholder="Digite o nome da conversa" required minlength="1">
-			</div>
-			<div class="form-group">
-				<label for="provider-select">Provedor:</label>
-				<select id="provider-select">
-					<option value="openrouter">OpenRouter</option>
-					<option value="openai">OpenAI</option>
-					<option value="claude">Claude (Anthropic)</option>
-					<option value="google">Google (Gemini)</option>
-					<option value="custom">Personalizado (OpenAI Compat.)</option>
-				</select>
-			</div>
-			<div class="form-group" id="new-chat-custom-url-group" style="display: none;">
-				<label for="new-chat-custom-url-input">URL da API:</label>
-				<input type="text" id="new-chat-custom-url-input" placeholder="https://api.exemplo.com/v1/chat/completions" autocomplete="off">
-				<small class="field-hint">URL completa do endpoint compatível com a API OpenAI.</small>
-			</div>
-			<div class="form-group">
-				<label for="model-input">Modelo:</label>
-				<input type="text" id="model-input" list="list-model-input" value="x-ai/grok-4.1-fast:free" placeholder="Ex: gpt-oss-120b" required>
-				<datalist id="list-model-input">
-					<option value="x-ai/grok-4.1-fast:free">
-					<option value="x-ai/grok-3-mini:free">
-					<option value="openai/gpt-oss-20b:free">
-					<option value="qwen/qwen3-8b:free">
-					<option value="qwen/qwen3-coder:free">
-					<option value="meta-llama/llama-4-maverick:free">
-					<option value="meta-llama/llama-3.3-70b-instruct:free">
-					<option value="deepseek/deepseek-r1:free">
-					<option value="deepseek/deepseek-v3:free">
-					<option value="google/gemini-2.5-flash:free">
-					<option value="minimax/minimax-m2.5:free">
-					<option value="moonshotai/kimi-k2.6">
-					<option value="z-ai/glm-4.7">
-					<option value="qwen/qwen3.6-plus">
-					<option value="gpt-4.1">
-					<option value="gpt-4.1-mini">
-					<option value="o4-mini">
-					<option value="claude-opus-4-5">
-					<option value="claude-opus-4-6">
-					<option value="claude-opus-4-7">
-					<option value="claude-sonnet-4-5">
-					<option value="claude-sonnet-4-6">
-					<option value="claude-haiku-4-5">
-					<option value="gemini-3.1-pro">
-				</datalist>
-			</div>
-			<div class="form-group">
-				<label for="api-key-input">Chave de API:</label>
-				<div class="password-wrapper">
-					 <input type="password" id="api-key-input" placeholder="Sua chave de API" required minlength="10">
-					 <button type="button" class="toggle-password-btn" title="Mostrar/Ocultar" data-target="api-key-input">
-							<svg width="1.2rem" height="1.2rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-					 </button>
-				</div>
-			</div>
-			
-			<!-- Opções Avançadas Colapsáveis -->
-			<details>
-				<summary>Opções Avançadas</summary>
-				<div class="form-group" style="margin-top: 1rem;">
-					<label for="new-chat-system-prompt">Prompt do Sistema:</label>
-					<textarea id="new-chat-system-prompt" placeholder="Você é um assistente útil e direto."></textarea>
-				</div>
-				<div class="form-group">
-					<label for="new-chat-temperature">Temperatura: <span id="new-chat-temperature-value" class="temperature-value">0.7</span></label>
-					<div class="slider-container">
-						<input type="range" min="0" max="2" step="0.1" value="0.7" class="slider" id="new-chat-temperature-slider">
-					</div>
-				</div>
-			</details>
+            <button class="button button-primary new-chat-button" id="new-chat" type="button">
+                <span aria-hidden="true">＋</span> Nova conversa
+            </button>
 
-			<div class="info-text" id="new-chat-info-text">
-				<p>Caso não tenha <a href="https://openrouter.ai/models" target="_blank" rel="noopener noreferrer">um modelo</a> e <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">uma chave de API</a>, você pode obter gratuitamente com a <a href="https://openrouter.ai/" target="_blank" rel="noopener noreferrer">OpenRouter</a>.</p>
-			</div>
-			
-			<div class="modal-actions">
-				<button class="btn-cancel" id="cancel-chat-btn">Cancelar</button>
-				<button class="btn-primary" id="create-chat-btn">Criar Conversa</button>
-			</div>
-		</div>
-	</div>
-	
-	<!-- Modal: Configuração de Chat -->
-	<div class="modal" id="config-modal" role="dialog" aria-labelledby="config-modal-title" aria-modal="true">
-		<div class="modal-content">
-			<h2 id="config-modal-title">Configurações da Conversa</h2>
-			
-			<div class="form-group" style="padding-bottom: 1rem; border-bottom: 0.0625rem dashed var(--cor-borda); margin-bottom: 1rem;">
-				<label for="config-chat-name">Nome da Conversa:</label>
-				<input type="text" id="config-chat-name" placeholder="Nome da conversa" required minlength="1">
-			</div>
+            <label class="search-box" for="chat-search">
+                <span aria-hidden="true">⌕</span>
+                <input id="chat-search" type="search" placeholder="Buscar conversas" autocomplete="off">
+                <kbd>/</kbd>
+            </label>
 
-			<div class="form-group">
-				<label for="config-provider-select">Provedor:</label>
-				<select id="config-provider-select">
-					<option value="openrouter">OpenRouter</option>
-					<option value="openai">OpenAI</option>
-					<option value="claude">Claude (Anthropic)</option>
-					<option value="google">Google (Gemini)</option>
-					<option value="custom">Personalizado (OpenAI Compat.)</option>
-				</select>
-			</div>
-			<div class="form-group" id="config-custom-url-group" style="display: none;">
-				<label for="config-custom-url-input">URL da API:</label>
-				<input type="text" id="config-custom-url-input" placeholder="https://api.exemplo.com/v1/chat/completions" autocomplete="off">
-				<small class="field-hint">URL completa do endpoint compatível com a API OpenAI.</small>
-			</div>
-			<div class="form-group">
-				<label for="config-model-input">Modelo:</label>
-				<input type="text" id="config-model-input" list="list-config-model-input" value="x-ai/grok-4.1-fast:free" placeholder="Ex: gpt-oss-120b" required>
-				<datalist id="list-config-model-input">
-					<option value="x-ai/grok-4.1-fast:free">
-					<option value="x-ai/grok-3-mini:free">
-					<option value="openai/gpt-oss-20b:free">
-					<option value="qwen/qwen3-8b:free">
-					<option value="qwen/qwen3-coder:free">
-					<option value="meta-llama/llama-4-maverick:free">
-					<option value="meta-llama/llama-3.3-70b-instruct:free">
-					<option value="deepseek/deepseek-r1:free">
-					<option value="deepseek/deepseek-v3:free">
-					<option value="google/gemini-2.5-flash:free">
-					<option value="minimax/minimax-m2.5:free">
-					<option value="moonshotai/kimi-k2.6">
-					<option value="z-ai/glm-4.7">
-					<option value="qwen/qwen3.6-plus">
-					<option value="gpt-4.1">
-					<option value="gpt-4.1-mini">
-					<option value="o4-mini">
-					<option value="claude-opus-4-5">
-					<option value="claude-opus-4-6">
-					<option value="claude-opus-4-7">
-					<option value="claude-sonnet-4-5">
-					<option value="claude-sonnet-4-6">
-					<option value="claude-haiku-4-5">
-					<option value="gemini-3.1-pro">
-				</datalist>
-			</div>
-			<div class="form-group">
-				<label for="config-api-key-input">Chave de API:</label>
-				<div class="password-wrapper">
-						<input type="password" id="config-api-key-input" placeholder="Sua chave de API" required minlength="10">
-						<button type="button" class="toggle-password-btn" title="Mostrar/Ocultar" data-target="config-api-key-input">
-							<svg width="1.2rem" height="1.2rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-						</button>
-				</div>
-			</div>
-			<div class="form-group">
-				<label for="config-system-prompt">Prompt do Sistema:</label>
-				<textarea id="config-system-prompt" placeholder="Você é um assistente útil..."></textarea>
-			</div>
-			<div class="form-group">
-				<label for="config-temperature">Temperatura: <span id="config-temperature-value" class="temperature-value">1.0</span></label>
-				<div class="slider-container">
-					<input type="range" min="0" max="2" step="0.1" value="1.0" class="slider" id="config-temperature-slider">
-				</div>
-			</div>
-			
-			<div class="modal-actions">
-				<div class="modal-actions-left">
-					 <button class="btn-danger" id="delete-chat-btn-modal">Excluir</button>
-					 <button class="action-btn" id="duplicate-chat-btn-modal" title="Duplicar configurações">Duplicar</button>
-					 <button class="action-btn" id="clear-messages-btn-modal" title="Apagar todas as mensagens desta conversa">Limpar msgs</button>
-				</div>
-				
-				<button class="btn-cancel" id="cancel-config-btn">Cancelar</button>
-				<button class="btn-primary" id="save-config-btn">Salvar</button>
-			</div>
-		</div>
-	</div>
+            <nav class="conversation-list" id="conversation-list" aria-label="Histórico de conversas"></nav>
 
-	<!-- JS -->
-	<script src="assets/js/config.js" defer></script>
-	<script src="assets/js/dataManager.js" defer></script>
-	<script src="assets/js/chatUI.js" defer></script>
-	<script src="assets/js/messageUI.js" defer></script>
-	<script src="assets/js/api.js" defer></script>
-	<script src="assets/js/fileHandler.js" defer></script>
-	<script src="assets/js/utils.js" defer></script>
-	<script src="assets/js/modals.js" defer></script>
-	<script src="assets/js/events.js" defer></script>
-	<script src="assets/js/init.js" defer></script>
+            <div class="sidebar-bottom">
+                <button class="sidebar-action" id="open-agents" type="button"><span aria-hidden="true">◈</span> Agentes</button>
+                <button class="sidebar-action" id="open-skills" type="button"><span aria-hidden="true">✦</span> Skills</button>
+                <button class="sidebar-action" id="open-tools" type="button"><span aria-hidden="true">⌘</span> Ferramentas</button>
+                <button class="sidebar-action" id="open-settings" type="button"><span aria-hidden="true">⚙</span> Configurações</button>
+                <p class="privacy-note">Dados e chaves ficam neste navegador.</p>
+            </div>
+        </aside>
+
+        <button class="sidebar-backdrop" id="sidebar-backdrop" type="button" aria-label="Fechar menu"></button>
+
+        <main class="main-panel" id="main-content">
+            <header class="topbar">
+                <button class="icon-button" id="toggle-sidebar" type="button" aria-label="Abrir ou recolher menu">☰</button>
+                <strong class="conversation-header-title" id="conversation-title">Nova conversa</strong>
+                <div class="topbar-actions">
+                    <button class="icon-button" id="toggle-workspace" type="button" aria-label="Abrir arquivos da conversa" aria-expanded="false" title="Arquivos do projeto">▤</button>
+                    <button class="icon-button" id="toggle-theme" type="button" aria-label="Alternar tema">◐</button>
+                    <button class="icon-button" id="open-command-palette" type="button" aria-label="Abrir comandos" title="Comandos: Ctrl+K">⌘</button>
+                    <button class="icon-button" id="conversation-menu-trigger" type="button" aria-label="Opções da conversa" aria-expanded="false" aria-haspopup="true">⋯</button>
+                    <div class="popover conversation-menu" id="conversation-menu" role="menu" hidden>
+                        <button data-chat-action="rename" role="menuitem" type="button">Renomear</button>
+                        <button data-chat-action="pin" role="menuitem" type="button">Fixar ou desafixar</button>
+                        <button data-chat-action="duplicate" role="menuitem" type="button">Duplicar</button>
+                        <button data-chat-action="prompt" role="menuitem" type="button">Instruções da conversa</button>
+                        <hr>
+                        <button data-chat-action="export-md" role="menuitem" type="button">Exportar Markdown</button>
+                        <button data-chat-action="export-json" role="menuitem" type="button">Exportar JSON</button>
+                        <button data-chat-action="export-txt" role="menuitem" type="button">Exportar texto</button>
+                        <hr>
+                        <button class="danger-text" data-chat-action="clear" role="menuitem" type="button">Limpar mensagens</button>
+                        <button class="danger-text" data-chat-action="delete" role="menuitem" type="button">Excluir conversa</button>
+                    </div>
+                </div>
+            </header>
+
+            <section class="message-scroll" id="message-scroll" aria-label="Mensagens">
+                <div class="message-list" id="message-list" aria-live="polite" aria-relevant="additions"></div>
+            </section>
+
+            <button class="scroll-bottom icon-button" id="scroll-bottom" type="button" aria-label="Ir para a mensagem mais recente" hidden>↓</button>
+
+            <section class="composer-section" aria-label="Escrever mensagem">
+                <div class="composer" id="composer">
+                    <div class="attachment-list" id="attachment-list" aria-live="polite"></div>
+                    <label class="visually-hidden" for="message-input">Mensagem</label>
+                    <textarea id="message-input" rows="1" placeholder="Converse com qualquer modelo…" spellcheck="true"></textarea>
+
+                    <div class="composer-toolbar">
+                        <div class="toolbar-left">
+                            <button class="icon-button" id="attach-file" type="button" aria-label="Anexar texto, código ou imagem" title="Anexar arquivo">＋</button>
+                            <input id="attachment-input" type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,.txt,.md,.json,.csv,.html,.css,.js,.mjs,.ts,.tsx,.jsx,.py,.php,.xml,.yaml,.yml,.toml,.sql,.sh,.c,.cpp,.h,.java,.go,.rs,.log" hidden>
+
+                            <label class="compact-control" for="thinking-mode" title="Nível de elaboração da resposta">
+                                <span aria-hidden="true">◉</span>
+                                <select id="thinking-mode" aria-label="Nível de elaboração">
+                                    <option value="fast">Rápido</option>
+                                    <option value="balanced" selected>Equilibrado</option>
+                                    <option value="deep">Aprofundado</option>
+                                </select>
+                            </label>
+
+                            <label class="compact-control" for="workflow-mode" title="Modo de colaboração entre agentes">
+                                <span aria-hidden="true">◈</span>
+                                <select id="workflow-mode" aria-label="Modo de orquestração">
+                                    <option value="direct">Direto</option>
+                                    <option value="agent">Um agente</option>
+                                    <option value="chain">Sequencial</option>
+                                    <option value="parallel">Paralelo</option>
+                                    <option value="review">Revisão</option>
+                                    <option value="orchestrator">Orquestrador</option>
+                                </select>
+                            </label>
+
+                            <button class="icon-button voice-button" id="voice-input" type="button" aria-label="Digitar por voz" title="Digitar por voz" hidden>♬</button>
+                        </div>
+
+                        <div class="toolbar-right">
+                            <label class="visually-hidden" for="active-model">Escolher provedor e modelo para a próxima resposta</label>
+                            <select id="active-model" class="model-select" aria-label="Modelo da próxima resposta">
+                                <option value="">Configure um provedor</option>
+                            </select>
+                            <span class="character-count" id="character-count" aria-live="off">0</span>
+                            <button class="send-button" id="send-message" type="button" aria-label="Enviar mensagem" title="Enviar: Enter">↑</button>
+                            <button class="stop-button" id="stop-generation" type="button" aria-label="Interromper geração" hidden>■</button>
+                        </div>
+                    </div>
+
+                    <div class="workflow-agents" id="workflow-agents" hidden></div>
+                </div>
+                <p class="composer-hint">Enter envia · Shift + Enter quebra linha · Ctrl + K abre comandos</p>
+            </section>
+        </main>
+
+        <aside class="workspace-panel" id="workspace-panel" aria-label="Arquivos da conversa">
+            <header class="workspace-header"><div><strong>Arquivos do projeto</strong><small id="workspace-summary">Selecione uma conversa.</small></div><button class="icon-button" id="close-workspace" type="button" aria-label="Fechar arquivos">✕</button></header>
+            <label class="workspace-search-wrap" for="workspace-search"><span aria-hidden="true">⌕</span><input id="workspace-search" type="search" placeholder="Buscar arquivos" autocomplete="off"></label>
+            <div class="workspace-toolbar" aria-label="Ações do projeto"><button class="workspace-action" id="workspace-new-file" type="button" title="Criar arquivo">＋ Arquivo</button><button class="workspace-action" id="workspace-new-folder" type="button" title="Criar pasta">＋ Pasta</button><button class="workspace-action" id="workspace-import" type="button" title="Importar arquivos">↑</button><button class="workspace-action" id="workspace-trash" type="button" title="Abrir lixeira">♻</button></div>
+            <input id="workspace-import-input" type="file" multiple accept=".txt,.md,.json,.csv,.html,.htm,.css,.js,.xml,.yaml,.yml,.toml,.sql,.php,.svg,.webmanifest" hidden>
+            <nav class="workspace-tree" id="workspace-tree" aria-label="Arquivos e pastas"></nav>
+            <section class="workspace-editor" id="workspace-editor" hidden><header><strong id="workspace-editor-title"></strong><small id="workspace-file-meta"></small></header><label class="visually-hidden" for="workspace-file-content">Conteúdo do arquivo</label><textarea id="workspace-file-content" spellcheck="false" rows="8"></textarea><select id="workspace-versions" aria-label="Restaurar versão anterior" hidden></select><div class="workspace-editor-actions"><button class="button button-secondary button-small" id="workspace-diff-file" type="button" hidden>Ver diff</button><button class="button button-secondary button-small" id="workspace-download-file" type="button">Baixar</button><button class="button button-primary button-small" id="workspace-save-file" type="button">Salvar</button></div><div class="workspace-diff-view" id="workspace-diff-view" hidden></div></section>
+            <footer class="workspace-footer"><button class="button button-primary" id="workspace-export" type="button">↓ Baixar projeto ZIP</button></footer>
+        </aside>
+    </div>
+
+    <dialog class="dialog settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
+        <form class="dialog-content" id="settings-form" method="dialog">
+            <header class="dialog-header"><div><span class="eyebrow">Configurações</span><h2 id="settings-title">Seu ambiente</h2></div><button class="icon-button" data-close-dialog type="button" aria-label="Fechar">✕</button></header>
+
+            <div class="settings-tabs" role="tablist" aria-label="Seções das configurações">
+                <button class="settings-tab is-active" data-settings-tab="providers" role="tab" aria-selected="true" type="button">Provedores</button>
+                <button class="settings-tab" data-settings-tab="generation" role="tab" aria-selected="false" type="button">Respostas</button>
+                <button class="settings-tab" data-settings-tab="appearance" role="tab" aria-selected="false" type="button">Aparência</button>
+                <button class="settings-tab" data-settings-tab="data" role="tab" aria-selected="false" type="button">Dados</button>
+            </div>
+
+            <section class="settings-panel is-active" data-settings-panel="providers" role="tabpanel">
+                <div class="section-heading"><div><h3>Provedores de IA</h3><p>Cadastre suas APIs uma vez e alterne modelos em qualquer conversa.</p></div><button class="button button-primary button-small" id="add-provider" type="button">Adicionar</button></div>
+                <div class="provider-list" id="provider-list"></div>
+                <p class="notice">As chamadas saem diretamente do seu navegador. Alguns provedores ou endpoints locais exigem configuração de CORS.</p>
+                <div class="button-row"><button class="button button-secondary button-small" id="export-providers" type="button">Exportar provedores</button><button class="button button-secondary button-small" id="import-providers" type="button">Importar provedores</button></div>
+                <input id="provider-import-input" type="file" accept=".json,application/json" hidden>
+            </section>
+
+            <section class="settings-panel" data-settings-panel="generation" role="tabpanel" hidden>
+                <label class="field"><span>Instrução padrão do sistema</span><textarea id="default-system-prompt" rows="4" placeholder="Você é um assistente útil, preciso e direto."></textarea></label>
+                <div class="field-grid">
+                    <label class="field"><span>Temperatura <output id="temperature-value">0.7</output></span><input id="default-temperature" type="range" min="0" max="2" step="0.1" value="0.7"></label>
+                    <label class="field"><span>Máximo de tokens</span><input id="max-tokens" type="number" min="128" max="131072" step="128" value="4096"></label>
+                </div>
+                <label class="field"><span>Mensagens enviadas como contexto</span><input id="context-window" type="number" min="2" max="500" step="2" value="40"><small>O histórico completo é mantido. Esta opção limita apenas o contexto enviado à API.</small></label>
+                <label class="switch-field"><span>Exibir respostas progressivamente</span><input id="enable-streaming" type="checkbox" checked></label>
+                <label class="switch-field"><span>Permitir que modelos usem ferramentas locais</span><input id="enable-auto-tools" type="checkbox" checked></label>
+                <label class="switch-field"><span>Enviar parâmetro nativo de raciocínio quando compatível</span><input id="enable-native-reasoning" type="checkbox"></label>
+            </section>
+
+            <section class="settings-panel" data-settings-panel="appearance" role="tabpanel" hidden>
+                <label class="field"><span>Tema</span><select id="theme-setting"><option value="dark">Escuro</option><option value="light">Claro</option><option value="system">Seguir o sistema</option></select></label>
+                <label class="field"><span>Tamanho do texto</span><select id="font-size-setting"><option value="small">Pequeno</option><option value="normal">Normal</option><option value="large">Grande</option></select></label>
+                <label class="field"><span>Enviar mensagem com</span><select id="send-shortcut"><option value="enter">Enter</option><option value="ctrl-enter">Ctrl + Enter</option></select></label>
+                <label class="switch-field"><span>Reduzir animações</span><input id="reduce-motion" type="checkbox"></label>
+            </section>
+
+            <section class="settings-panel" data-settings-panel="data" role="tabpanel" hidden>
+                <div class="storage-summary" id="storage-summary"></div>
+                <label class="switch-field"><span>Incluir chaves de API no próximo backup</span><input id="include-secrets" type="checkbox"></label>
+                <p class="notice notice-warning">Backups com chaves são arquivos legíveis. Armazene-os com cuidado.</p>
+                <div class="button-row"><button class="button button-secondary" id="export-backup" type="button">Exportar backup</button><button class="button button-secondary" id="import-backup" type="button">Importar backup</button></div>
+                <button class="button button-danger" id="clear-all-data" type="button">Apagar todos os dados</button>
+                <input id="backup-input" type="file" accept="application/json,.json" hidden>
+            </section>
+
+            <footer class="dialog-footer"><button class="button button-secondary" data-close-dialog type="button">Fechar</button><button class="button button-primary" id="save-settings" type="button">Salvar configurações</button></footer>
+        </form>
+    </dialog>
+
+    <dialog class="dialog provider-dialog" id="provider-dialog" aria-labelledby="provider-dialog-title">
+        <form class="dialog-content" id="provider-form" method="dialog">
+            <header class="dialog-header"><div><span class="eyebrow">Conexão</span><h2 id="provider-dialog-title">Adicionar provedor</h2></div><button class="icon-button" data-close-dialog type="button" aria-label="Fechar">✕</button></header>
+            <input id="provider-id" type="hidden">
+            <div class="field-grid"><label class="field"><span>Tipo de API</span><select id="provider-type"><option value="openrouter">OpenRouter</option><option value="openai">OpenAI Chat Completions</option><option value="responses">OpenAI Responses</option><option value="opencode">OpenCode Go</option><option value="anthropic">Anthropic</option><option value="gemini">Google Gemini</option><option value="groq">Groq</option><option value="mistral">Mistral</option><option value="together">Together AI</option><option value="xai">xAI</option><option value="ollama">Ollama local</option><option value="custom">Compatível com OpenAI</option></select></label><label class="field"><span>Nome da conexão</span><input id="provider-name" type="text" maxlength="80" placeholder="Ex.: Meu OpenRouter" required></label></div>
+            <label class="field"><span>Endpoint da API</span><input id="provider-endpoint" type="url" placeholder="https://.../v1/chat/completions" required><small>OpenCode Go aceita a URL base oficial ou a URL de um Worker opcional.</small></label>
+            <label class="field"><span>Protocolo padrão</span><select id="provider-protocol"><option value="auto">Detectar automaticamente</option><option value="openai">Chat Completions</option><option value="anthropic">Anthropic Messages</option><option value="responses">Responses</option><option value="gemini">Google Gemini</option></select><small>Para sobrescrever por modelo, escreva <code>modelo | responses</code>, <code>modelo | anthropic</code> ou <code>modelo | openai</code>.</small></label>
+            <label class="field"><span>Chave de API</span><div class="password-field"><input id="provider-api-key" type="password" autocomplete="off" placeholder="Opcional para servidores locais"><button class="icon-button" id="toggle-api-key" type="button" aria-label="Mostrar ou ocultar chave">◉</button></div></label>
+            <label class="switch-field"><span>Manter a chave após fechar o navegador</span><input id="provider-remember-key" type="checkbox"></label>
+            <label class="field"><span>Modelos disponíveis</span><textarea id="provider-models" rows="5" placeholder="Um modelo por linha" required></textarea><small>Informe os identificadores aceitos pela sua conta. A disponibilidade depende do provedor.</small></label>
+            <label class="field"><span>Cabeçalhos adicionais em JSON</span><textarea id="provider-headers" rows="2" placeholder='{"X-Custom-Header":"valor"}'></textarea><small>Não inclua Authorization ou chaves aqui. Use o campo seguro acima.</small></label>
+            <footer class="dialog-footer"><button class="button button-secondary" data-close-dialog type="button">Cancelar</button><button class="button button-primary" id="save-provider" type="button">Salvar provedor</button></footer>
+        </form>
+    </dialog>
+
+    <dialog class="dialog agents-dialog" id="agents-dialog" aria-labelledby="agents-title">
+        <div class="dialog-content"><header class="dialog-header"><div><span class="eyebrow">Orquestração no navegador</span><h2 id="agents-title">Agentes especialistas</h2></div><button class="icon-button" data-close-dialog type="button" aria-label="Fechar">✕</button></header>
+            <p class="section-description">Cada agente pode ter instruções, modelo e ferramentas próprios. A orquestração acontece neste navegador e gera uma chamada de API para cada etapa.</p>
+            <div class="agent-list" id="agent-list"></div>
+            <footer class="dialog-footer"><button class="button button-secondary" id="restore-default-agents" type="button">Restaurar exemplos</button><button class="button button-secondary" id="export-agents" type="button">Exportar</button><button class="button button-secondary" id="import-agents" type="button">Importar</button><button class="button button-primary" id="add-agent" type="button">Criar agente</button></footer>
+            <input id="agent-import-input" type="file" accept=".json,application/json" hidden>
+        </div>
+    </dialog>
+
+    <dialog class="dialog agent-editor-dialog" id="agent-editor-dialog" aria-labelledby="agent-editor-title">
+        <form class="dialog-content" id="agent-form" method="dialog"><header class="dialog-header"><div><span class="eyebrow">Especialista</span><h2 id="agent-editor-title">Criar agente</h2></div><button class="icon-button" data-close-dialog type="button" aria-label="Fechar">✕</button></header>
+            <input id="agent-id" type="hidden">
+            <div class="field-grid"><label class="field"><span>Nome</span><input id="agent-name" type="text" maxlength="60" required placeholder="Ex.: Revisor técnico"></label><label class="field"><span>Função</span><input id="agent-role" type="text" maxlength="100" placeholder="Ex.: Segurança e qualidade"></label></div>
+            <label class="field"><span>Instruções</span><textarea id="agent-prompt" rows="6" required placeholder="Descreva como este agente deve trabalhar."></textarea></label>
+            <label class="field"><span>Modelo</span><select id="agent-model"><option value="">Usar o modelo ativo</option></select><small>Cada agente pode usar uma API ou modelo diferente.</small></label>
+            <label class="switch-field"><span>Incluir histórico da conversa</span><input id="agent-include-history" type="checkbox" checked></label>
+            <label class="switch-field"><span>Permitir ferramentas locais</span><input id="agent-allow-tools" type="checkbox" checked></label>
+            <fieldset class="skill-fieldset"><legend>Skills associadas a este agente</legend><div class="skill-checklist" id="agent-skills"></div></fieldset>
+            <footer class="dialog-footer"><button class="button button-secondary" data-close-dialog type="button">Cancelar</button><button class="button button-primary" id="save-agent" type="button">Salvar agente</button></footer>
+        </form>
+    </dialog>
+
+    <dialog class="dialog tools-dialog" id="tools-dialog" aria-labelledby="tools-title"><div class="dialog-content"><header class="dialog-header"><div><span class="eyebrow">Processamento local</span><h2 id="tools-title">Ferramentas</h2></div><button class="icon-button" data-close-dialog type="button" aria-label="Fechar">✕</button></header>
+        <div class="tool-layout"><nav class="tool-list" id="tool-list" aria-label="Selecionar ferramenta"></nav><section class="tool-workspace" id="tool-workspace" aria-live="polite"></section></div>
+        <footer class="dialog-footer"><button class="button button-secondary" data-close-dialog type="button">Fechar</button><button class="button button-primary" id="insert-tool-result" type="button">Inserir na conversa</button></footer>
+    </div></dialog>
+
+    <dialog class="dialog skills-dialog" id="skills-dialog" aria-labelledby="skills-title"><div class="dialog-content"><header class="dialog-header"><div><span class="eyebrow">Instruções e permissões</span><h2 id="skills-title">Skills reutilizáveis</h2></div><button class="icon-button" data-close-dialog type="button" aria-label="Fechar">✕</button></header><p class="section-description">Skills adicionam instruções especializadas e definem quais ferramentas os modelos podem utilizar. Elas não executam código.</p><div class="skill-list" id="skill-list"></div><input id="skill-import-input" type="file" accept=".md,.json,text/markdown,application/json" hidden><footer class="dialog-footer"><button class="button button-secondary" id="import-skill" type="button">Importar SKILL.md</button><button class="button button-primary" id="add-skill" type="button">Criar skill</button></footer></div></dialog>
+
+    <dialog class="dialog skill-editor-dialog" id="skill-editor-dialog" aria-labelledby="skill-editor-title"><form class="dialog-content" method="dialog"><header class="dialog-header"><div><span class="eyebrow">Especialização</span><h2 id="skill-editor-title">Criar skill</h2></div><button class="icon-button" data-close-dialog type="button" aria-label="Fechar">✕</button></header><input id="skill-id" type="hidden"><label class="field"><span>Nome</span><input id="skill-name" type="text" maxlength="80" required></label><label class="field"><span>Descrição</span><input id="skill-description" type="text" maxlength="500"></label><label class="field"><span>Palavras-chave</span><input id="skill-trigger" type="text" maxlength="240" placeholder="projeto, código, arquivos"></label><label class="field"><span>Instruções</span><textarea id="skill-instructions" rows="8" required></textarea></label><label class="switch-field"><span>Skill disponível para uso</span><input id="skill-enabled" type="checkbox" checked></label><fieldset class="skill-fieldset"><legend>Ferramentas permitidas</legend><div class="permission-checklist" id="skill-tool-permissions"></div></fieldset><footer class="dialog-footer"><button class="button button-secondary" data-close-dialog type="button">Cancelar</button><button class="button button-primary" id="save-skill" type="button">Salvar skill</button></footer></form></dialog>
+
+    <dialog class="dialog prompt-dialog" id="prompt-dialog" aria-labelledby="prompt-dialog-title"><form class="dialog-content" method="dialog"><header class="dialog-header"><div><span class="eyebrow">Conversa atual</span><h2 id="prompt-dialog-title">Instruções e skills</h2></div><button class="icon-button" data-close-dialog type="button" aria-label="Fechar">✕</button></header><label class="field"><span>Perfil reutilizável</span><select id="conversation-template"><option value="">Selecionar perfil reutilizável…</option></select></label><div class="button-row"><button class="button button-secondary button-small" id="save-conversation-template" type="button">Salvar como perfil</button><button class="button button-secondary button-small" id="delete-conversation-template" type="button">Excluir perfil</button></div><label class="field"><span>Como os modelos devem responder nesta conversa?</span><textarea id="conversation-prompt" rows="8" placeholder="Deixe vazio para utilizar as instruções padrão."></textarea></label><fieldset class="skill-fieldset"><legend>Skills ativas nesta conversa</legend><div class="skill-checklist" id="conversation-skills"></div></fieldset><footer class="dialog-footer"><button class="button button-secondary" data-close-dialog type="button">Cancelar</button><button class="button button-primary" id="save-conversation-prompt" type="button">Salvar</button></footer></form></dialog>
+
+    <dialog class="dialog command-dialog" id="command-dialog" aria-labelledby="command-title"><div class="dialog-content"><h2 class="visually-hidden" id="command-title">Comandos rápidos</h2><label class="command-input-wrap" for="command-input"><span aria-hidden="true">⌕</span><input id="command-input" type="search" placeholder="Buscar ação ou conversa" autocomplete="off"></label><div class="command-results" id="command-results" role="listbox"></div></div></dialog>
+
+    <section class="toast-region" id="toast-region" aria-live="polite" aria-atomic="false"></section>
+
+    <script src="assets/js/config.js" defer></script>
+    <script src="assets/js/utils.js" defer></script>
+    <script src="assets/js/markdown.js" defer></script>
+    <script src="assets/js/storage.js" defer></script>
+    <script src="assets/js/zip.js" defer></script>
+    <script src="assets/js/workspace.js" defer></script>
+    <script src="assets/js/tools.js" defer></script>
+    <script src="assets/js/skills.js" defer></script>
+    <script src="assets/js/providers.js" defer></script>
+    <script src="assets/js/agents.js" defer></script>
+    <script src="assets/js/ui.js" defer></script>
+    <script src="assets/js/app.js" defer></script>
 </body>
 </html>

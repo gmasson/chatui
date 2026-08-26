@@ -1,74 +1,63 @@
-/**
- * Configurações e constantes do sistema de chatbot.
- */
+/* Configurações compartilhadas. Scripts clássicos mantêm compatibilidade com file://. */
+(function initializeConfiguration(global) {
+    'use strict';
 
-/* CONFIGURAÇÃO E CONSTANTES DO SISTEMA */
-const CONFIG = {
-		DEFAULT_MODEL: 'x-ai/grok-4.1-fast:free',
-		DEFAULT_PROVIDER: 'openrouter',
-		DEFAULT_TEMP: 0.5,
-		DEFAULT_SYSTEM_PROMPT: 'Você é um assistente útil e direto.',
-		STORAGE_KEY: 'chatbot-data',
-		THEME_KEY: 'theme'
-};
+    const namespace = global.ChatUI || (global.ChatUI = {});
 
-// Sugestões de modelos por provedor
-const PROVIDER_MODELS = {
-	openrouter: [
-		'x-ai/grok-4.1-fast:free',
-		'x-ai/grok-3-mini:free',
-		'openai/gpt-oss-20b:free',
-		'openai/o4-mini:free',
-		'qwen/qwen3-8b:free',
-		'qwen/qwen3-30b-a3b:free',
-		'qwen/qwen3-coder:free',
-		'meta-llama/llama-4-maverick:free',
-		'meta-llama/llama-3.3-70b-instruct:free',
-		'deepseek/deepseek-r1:free',
-		'deepseek/deepseek-v3:free',
-		'google/gemini-2.5-flash:free',
-		'mistralai/mistral-nemo:free',
-	],
-	openai: [
-		'gpt-4o',
-		'gpt-4o-mini',
-		'gpt-4.1',
-		'gpt-4.1-mini',
-		'o3',
-		'o4-mini',
-	],
-	claude: [
-		'claude-opus-4-5',
-		'claude-sonnet-4-5',
-		'claude-haiku-3-5',
-		'claude-opus-4',
-	],
-	google: [
-		'gemini-2.5-pro',
-		'gemini-2.5-flash',
-		'gemini-2.5-flash-lite',
-		'gemini-2.0-flash',
-		'gemini-2.0-flash-lite',
-	],
-	custom: []
-};
-
-// Mensagem de ajuda por provedor
-const PROVIDER_INFO = {
-	openrouter: 'Caso não tenha <a href="https://openrouter.ai/models" target="_blank" rel="noopener noreferrer">um modelo</a> e <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">uma chave de API</a>, você pode obter gratuitamente com a <a href="https://openrouter.ai/" target="_blank" rel="noopener noreferrer">OpenRouter</a>.',
-	openai: 'Acesse <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">platform.openai.com</a> para obter sua chave de API da OpenAI.',
-	claude: 'Acesse <a href="https://console.anthropic.com/" target="_blank" rel="noopener noreferrer">console.anthropic.com</a> para obter sua chave de API da Anthropic (Claude).',
-	google: 'Acesse <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a> para obter sua chave de API do Gemini.',
-	custom: 'Informe a URL completa do endpoint compatível com a API OpenAI. A chave de API é opcional para provedores locais.'
-};
-
-// Configuração do Marked (Markdown Parser)
-marked.setOptions({
-	highlight: function(code, lang) {
-		const language = highlight.getLanguage(lang) ? lang : 'plaintext';
-		return highlight.highlight(code, { language }).value;
-	},
-	langPrefix: 'hljs language-',
-	breaks: true, // Quebras de linha estilo GitHub
-	gfm: true     // GitHub Flavored Markdown
-});
+    namespace.config = Object.freeze({
+        version: '0.9.0',
+        databaseName: 'chatui-v0.8',
+        stateKey: 'chatui-v0.8-state',
+        legacyStateKey: 'chatbot-data',
+        persistentSecretsKey: 'chatui-v0.8-persistent-secrets',
+        sessionSecretsKey: 'chatui-v0.8-session-secrets',
+        maxAttachmentBytes: 2 * 1024 * 1024,
+        maxTextAttachmentBytes: 512 * 1024,
+        maxAttachments: 6,
+        maxToolRounds: 24,
+        maxAgentCount: 8,
+        maxWorkspaceEntries: 400,
+        maxWorkspaceBytes: 12 * 1024 * 1024,
+        maxWorkspaceFileBytes: 1024 * 1024,
+        maxWorkspaceVersions: 12,
+        maxSkillCount: 120,
+        requestTimeout: 180000,
+        thinkingInstructions: Object.freeze({
+            fast: 'Responda diretamente e priorize objetividade.',
+            balanced: 'Considere o contexto e responda com precisão e clareza.',
+            deep: 'Avalie alternativas, verifique premissas e entregue uma resposta fundamentada. Não apresente raciocínio interno oculto; apresente apenas conclusões e justificativas úteis.'
+        }),
+        providerTemplates: Object.freeze({
+            openrouter: { name: 'OpenRouter', endpoint: 'https://openrouter.ai/api/v1/chat/completions', models: ['openai/gpt-4o-mini', 'anthropic/claude-3.5-sonnet'], adapter: 'openai' },
+            openai: { name: 'OpenAI', endpoint: 'https://api.openai.com/v1/chat/completions', models: ['gpt-4o-mini', 'gpt-4o'], adapter: 'openai' },
+            responses: { name: 'OpenAI Responses', endpoint: 'https://api.openai.com/v1/responses', models: [], adapter: 'responses' },
+            opencode: { name: 'OpenCode Go', endpoint: 'https://opencode.ai/zen/go/v1', models: [], adapter: 'auto' },
+            anthropic: { name: 'Anthropic', endpoint: 'https://api.anthropic.com/v1/messages', models: ['claude-3-5-sonnet-latest'], adapter: 'anthropic' },
+            gemini: { name: 'Google Gemini', endpoint: 'https://generativelanguage.googleapis.com/v1beta/models', models: ['gemini-2.0-flash'], adapter: 'gemini' },
+            groq: { name: 'Groq', endpoint: 'https://api.groq.com/openai/v1/chat/completions', models: ['llama-3.3-70b-versatile'], adapter: 'openai' },
+            mistral: { name: 'Mistral', endpoint: 'https://api.mistral.ai/v1/chat/completions', models: ['mistral-small-latest'], adapter: 'openai' },
+            together: { name: 'Together AI', endpoint: 'https://api.together.xyz/v1/chat/completions', models: [], adapter: 'openai' },
+            xai: { name: 'xAI', endpoint: 'https://api.x.ai/v1/chat/completions', models: [], adapter: 'openai' },
+            ollama: { name: 'Ollama local', endpoint: 'http://127.0.0.1:11434/v1/chat/completions', models: ['llama3.2'], adapter: 'openai' },
+            custom: { name: 'API personalizada', endpoint: '', models: [], adapter: 'openai' }
+        }),
+        defaultSettings: Object.freeze({
+            systemPrompt: 'Você é um assistente útil, preciso e direto. Responda no idioma utilizado pela pessoa.',
+            temperature: 0.7,
+            maxTokens: 4096,
+            contextWindow: 40,
+            streaming: true,
+            autoTools: true,
+            nativeReasoning: false,
+            theme: 'dark',
+            fontSize: 'normal',
+            sendShortcut: 'enter',
+            reduceMotion: false,
+            activeModel: '',
+            thinkingMode: 'balanced',
+            workflowMode: 'direct',
+            selectedAgents: [],
+            sidebarCollapsed: false
+        })
+    });
+})(window);

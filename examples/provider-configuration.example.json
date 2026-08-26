@@ -1,0 +1,35 @@
+{
+  "description": "Exemplo ilustrativo. Cadastre estas conexões em Configurações > Provedores; nunca grave chaves reais neste arquivo.",
+  "providers": [
+    {
+      "type": "opencode",
+      "name": "OpenCode Go",
+      "endpoint": "https://opencode.ai/zen/go/v1",
+      "protocol": "auto",
+      "models": ["INFORME_UM_MODELO_DISPONIVEL_NA_SUA_CONTA"],
+      "modelProtocols": {},
+      "apiKey": "INFORME_A_CHAVE_NA_INTERFACE"
+    },
+    {
+      "type": "openrouter",
+      "name": "OpenRouter principal",
+      "endpoint": "https://openrouter.ai/api/v1/chat/completions",
+      "models": ["openai/gpt-4o-mini", "anthropic/claude-3.5-sonnet"],
+      "apiKey": "INFORME_A_CHAVE_NA_INTERFACE"
+    },
+    {
+      "type": "ollama",
+      "name": "Ollama local",
+      "endpoint": "http://127.0.0.1:11434/v1/chat/completions",
+      "models": ["llama3.2"],
+      "apiKey": ""
+    },
+    {
+      "type": "custom",
+      "name": "Endpoint compatível com OpenAI",
+      "endpoint": "http://127.0.0.1:1234/v1/chat/completions",
+      "models": ["MODELO_DISPONIVEL_NO_SEU_SERVIDOR"],
+      "apiKey": ""
+    }
+  ]
+}
